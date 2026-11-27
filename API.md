@@ -65,7 +65,7 @@ Keep the API key in the bot's environment variables or secret manager. Do not pu
 4. Call `POST /v1/anime/{id}/uploads/complete` with the same `key`, `uploadId`, metadata, and `parts: [{partNumber, etag}]`.
 5. The API completes the R2 multipart object and adds its playback URL to `data/catalog.json`.
 
-Signed URLs expire after one hour. If they expire, request new signed URLs is not yet exposed; restart the upload for now. Keep the upload ID and ETags safe until completion. R2 multipart uploads should be aborted if abandoned.
+Signed URLs expire after seven days. If they expire, request new signed URLs is not yet exposed; restart the upload for now. Keep the upload ID and ETags safe until completion. R2 multipart uploads should be aborted if abandoned.
 
 ## Example request: create a series
 
