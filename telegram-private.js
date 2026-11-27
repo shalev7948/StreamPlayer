@@ -140,3 +140,35 @@ window.StreamPlayerTelegram = {
     client = null; credentials = null; pendingHash = ""; pendingPhone = "";
   }
 };
+
+function wireLoginUi() {
+  const state = document.getElementById("tgState");
+  const value = id => document.getElementById(id)?.value?.trim() || "";
+  document.getElementById("tgSendCode")?.addEventListener("click", async () => {
+    const button = document.getElementById("tgSendCode");
+    button.disabled = true;
+    state.textContent = "מתחבר ל-Telegram ושולח קוד…";
+    try {
+      const result = await window.StreamPlayerTelegram.sendCode({ apiId: value("tgApiId"), apiHash: value("tgApiHash"), phone: value("tgPhone") });
+      state.textContent = result.isCodeViaApp ? "נשלח קוד באפליקציית Telegram במכשיר אחר שמחובר לחשבון." : "קוד התחברות נשלח. בדוק את הודעות Telegram או SMS.";
+    } catch (error) {
+      state.textContent = error.message || "שליחת הקוד נכשלה.";
+    } finally { button.disabled = false; }
+  });
+  document.getElementById("tgVerify")?.addEventListener("click", async () => {
+    const button = document.getElementById("tgVerify");
+    button.disabled = true;
+    state.textContent = "מאמת את קוד ההתחברות…";
+    try {
+      const result = await window.StreamPlayerTelegram.verify({ code: value("tgCode"), password: value("tgPassword") });
+      state.textContent = result.needsPassword ? "נדרשת סיסמת אימות דו-שלבי. הזן אותה ולחץ שוב על אימות." : "מחובר ל-Telegram. אפשר לסרוק ערוצים שהחשבון חבר בהם.";
+    } catch (error) {
+      state.textContent = error.message || "האימות נכשל.";
+    } finally { button.disabled = false; }
+  });
+  document.getElementById("tgLogout")?.addEventListener("click", () => {
+    window.StreamPlayerTelegram.logout();
+    state.textContent = "התנתקת. הסשן המקומי נמחק מהדפדפן.";
+  });
+}
+wireLoginUi();
