@@ -1,8 +1,28 @@
 {
   "rewrites": [
-    { "source": "/manifest.json", "destination": "/api/stremio?path=manifest.json" },
-    { "source": "/catalog/series/:id.json", "destination": "/api/stremio?path=catalog/series/:id.json" },
-    { "source": "/meta/series/:id.json", "destination": "/api/stremio?path=meta/series/:id.json" },
-    { "source": "/stream/series/:id.json", "destination": "/api/stremio?path=stream/series/:id.json" }
+    {
+      "source": "/manifest.json",
+      "destination": "/api/stremio?path=manifest.json"
+    },
+    {
+      "source": "/catalog/series/:id.json",
+      "destination": "/api/stremio?path=catalog/series/:id.json"
+    },
+    {
+      "source": "/meta/series/:id.json",
+      "destination": "/api/stremio?path=meta/series/:id.json"
+    },
+    {
+      "source": "/stream/series/:id.json",
+      "destination": "/api/stremio?path=stream/series/:id.json"
+    },
+    {
+      "source": "/v1",
+      "destination": "/api/v1"
+    },
+    {
+      "source": "/v1/:path*",
+      "destination": "/api/v1/:path*"
+    }
   ]
 }
