@@ -1,5 +1,5 @@
-import { TelegramClient, Api } from "https://esm.sh/teleproto@1.234.0";
-import { StringSession } from "https://esm.sh/teleproto@1.234.0/sessions";
+import { TelegramClient, Api } from "https://esm.sh/telegram@2.26.22?bundle";
+import { StringSession } from "https://esm.sh/telegram@2.26.22/sessions?bundle";
 
 const SESSION_KEY = "streamplayer-telegram-session-v1";
 let client = null;
@@ -135,10 +135,15 @@ window.StreamPlayerTelegram = {
     return { connected };
   },
   async scan({ channel, limit }) { return scan(channel, limit); },
-  logout() {
+  async logout() {
     localStorage.removeItem(SESSION_KEY);
-    if (client) client.logOut().catch(() => {});
+    const active = client;
     client = null; credentials = null; pendingHash = ""; pendingPhone = "";
+    if (active) {
+      try { await active.logOut(); } catch (error) { console.warn("Telegram logout:", error); }
+      try { await active.disconnect(); } catch {}
+    }
+    return { ok: true };
   }
 };
 
@@ -167,9 +172,16 @@ function wireLoginUi() {
       state.textContent = error.message || "האימות נכשל.";
     } finally { button.disabled = false; }
   });
-  document.getElementById("tgLogout")?.addEventListener("click", () => {
-    window.StreamPlayerTelegram.logout();
-    state.textContent = "התנתקת. הסשן המקומי נמחק מהדפדפן.";
+  document.getElementById("tgLogout")?.addEventListener("click", async () => {
+    const button = document.getElementById("tgLogout");
+    button.disabled = true;
+    state.textContent = "מנתק את החשבון ומוחק את הסשן…";
+    try {
+      await window.StreamPlayerTelegram.logout();
+      state.textContent = "התנתקת. הסשן המקומי נמחק מהדפדפן.";
+    } catch (error) {
+      state.textContent = "הסשן המקומי נמחק, אך Telegram לא אישר ניתוק מלא: " + (error.message || "שגיאה");
+    } finally { button.disabled = false; }
   });
 }
 wireLoginUi();
