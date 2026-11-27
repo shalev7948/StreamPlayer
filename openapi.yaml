@@ -4,7 +4,7 @@ info:
   version: 3.0.0
   description: REST API for bots, scripts and AI agents. Video bytes upload directly to GitHub Releases; the API never proxies them.
 servers:
-  - url: https://YOUR-WORKER.workers.dev
+  - url: https://streamplayer-api.vercel.app
 security:
   - BearerAuth: []
 paths:
