@@ -11,6 +11,12 @@
         "title": "פרק 1",
         "season": 1,
         "episode": 1
+      },
+      {
+        "id": "sp_series-2_1_2",
+        "title": "פרק 2",
+        "season": 1,
+        "episode": 2
       }
     ]
   }
