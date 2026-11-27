@@ -1,0 +1,24 @@
+{
+  "id": "com.shalev7948.streamplayer",
+  "version": "1.0.0",
+  "name": "StreamPlayer Anime",
+  "description": "Anime catalog from StreamPlayer",
+  "resources": [
+    "catalog",
+    "meta",
+    "stream"
+  ],
+  "types": [
+    "series"
+  ],
+  "catalogs": [
+    {
+      "type": "series",
+      "id": "streamplayer-anime",
+      "name": "StreamPlayer"
+    }
+  ],
+  "idPrefixes": [
+    "sp_"
+  ]
+}
