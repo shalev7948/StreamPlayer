@@ -1,5 +1,5 @@
-import { TelegramClient, Api } from "https://esm.sh/teleproto@1.234.0";
-import { StringSession } from "https://esm.sh/teleproto@1.234.0/sessions";
+import { TelegramClient, Api } from "teleproto";
+import { StringSession } from "teleproto/sessions";
 
 const SESSION_KEY = "streamplayer-telegram-session-v1";
 let client = null;
@@ -108,10 +108,10 @@ window.StreamPlayerTelegram = {
     try {
       await client.invoke(new Api.auth.SignIn({ phoneNumber: pendingPhone, phoneCodeHash: pendingHash, phoneCode: String(code).trim() }));
     } catch (error) {
-      const message = String(error.errorMessage || error.message || "");
+      const message = String(error.errorMessage || error.message || error.code || "שגיאה לא מזוהה");
       if (/SESSION_PASSWORD_NEEDED/i.test(message)) {
         if (!password) return { needsPassword: true };
-        await client.signInWithPassword(credentials, { password });
+        await client.signInWithPassword(credentials, { password: async () => password });
       } else {
         throw new Error(/PHONE_CODE_INVALID|PHONE_CODE_EXPIRED/i.test(message) ? "קוד האימות שגוי או שפג תוקפו." : message);
       }
