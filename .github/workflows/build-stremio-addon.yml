@@ -1,0 +1,35 @@
+name: Build static Stremio addon
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/catalog.json"
+      - "scripts/build-stremio.js"
+      - ".github/workflows/build-stremio-addon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Generate Stremio JSON endpoints
+        run: node scripts/build-stremio.js
+
+      - name: Commit generated addon files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stremio
+          if git diff --cached --quiet; then
+            echo "Stremio files are already up to date."
+            exit 0
+          fi
+          git commit -m "Build static Stremio addon catalog"
+          git push
