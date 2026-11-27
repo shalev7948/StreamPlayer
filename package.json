@@ -1,0 +1,15 @@
+{
+  "name": "streamplayer-telegram-browser",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:telegram": "webpack --entry ./telegram-private.js --output-path . --output-filename telegram-private.bundle.js --mode production --target web"
+  },
+  "dependencies": {
+    "teleproto": "1.234.0"
+  },
+  "devDependencies": {
+    "webpack": "^5.99.9",
+    "webpack-cli": "^6.0.1"
+  }
+}
