@@ -29,5 +29,5 @@ $('scan').onclick=async()=>{const channel=$('channel').value.trim();if(!channel)
 $('downloadScan').onclick=async()=>{if(!last){status('יש לבצע סריקה לפני התחלת סריקת הורדה.','var(--red)');return}if(!mediaQueue.length){status('לא נמצאו קישורי וידאו ישירים בהודעות שנסרקו. תצוגת Telegram הציבורית לא מספקת את קובץ הווידאו עצמו.','var(--red)');return}status('מתחיל הורדה של '+mediaQueue.length+' קובצי מדיה ישירים…','var(--green)');for(const item of mediaQueue){const a=document.createElement('a');a.href=item.url;a.download=item.url.split('/').pop().split('?')[0]||('S'+item.season+'E'+item.episode+'.mp4');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}renderMedia()};
 $('reset').onclick=()=>{$('channel').value='';rows=[];last=null;filter='all';$('series').textContent=$('episodes').textContent=$('missing').textContent='—';$('when').textContent='טרם נסרק';$('summary').textContent='לא בוצעה סריקה עדיין.';$('results').className='empty';$('results').textContent='הזן ערוץ ציבורי ולחץ על „התחל סריקה”.';$('notes').textContent='';mediaQueue=[];renderMedia();status('מוכן לסריקה.')};renderPending();renderMedia();
 </script>
-<script type="module" src="./telegram-private.js?v=20261128-2"></script>
+<script type="module" src="./telegram-private.js?v=20261128-3"></script>
 </body></html>
