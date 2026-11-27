@@ -65,14 +65,14 @@ Python (streams the file from disk in 8 MiB chunks):
 
 ~~~powershell
 $env:STREAMPLAYER_GITHUB_TOKEN="YOUR_TOKEN"
-python examples/upload_episode.py --api "https://YOUR-WORKER.workers.dev" --anime "naruto" --file "D:\Videos\episode.mp4" --season 1 --episode 1
+python examples/upload_episode.py --api "https://streamplayer-api.vercel.app" --anime "naruto" --file "D:\Videos\episode.mp4" --season 1 --episode 1
 ~~~
 
 Node.js:
 
 ~~~powershell
 $env:STREAMPLAYER_GITHUB_TOKEN="YOUR_TOKEN"
-node examples/upload_episode.mjs --api "https://YOUR-WORKER.workers.dev" --anime "naruto" --file "D:\Videos\episode.mp4" --season 1 --episode 1
+node examples/upload_episode.mjs --api "https://streamplayer-api.vercel.app" --anime "naruto" --file "D:\Videos\episode.mp4" --season 1 --episode 1
 ~~~
 
 - examples/upload_episode.py — Python CLI uploader.
