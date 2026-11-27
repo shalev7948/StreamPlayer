@@ -1,0 +1,186 @@
+openapi: 3.1.0
+info:
+  title: StreamPlayer Bot API
+  version: 2.0.0
+  description: REST API for anime catalog management and direct-to-R2 multipart episode uploads from bots, scripts, and AI agents.
+servers:
+  - url: https://YOUR-WORKER.workers.dev
+security:
+  - BearerAuth: []
+paths:
+  /v1/health:
+    get:
+      security: []
+      summary: Health check
+      responses:
+        "200":
+          description: API is running
+  /v1/anime:
+    get:
+      summary: List all anime series
+      responses:
+        "200":
+          description: Anime catalog
+    post:
+      summary: Create an anime series
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, title]
+              properties:
+                id: { type: string, example: naruto }
+                title: { type: string, example: Naruto }
+                poster: { type: string, format: uri }
+                description: { type: string }
+      responses:
+        "201":
+          description: Series created
+  /v1/anime/{id}/episodes:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    post:
+      summary: Register an existing HTTPS episode URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [episode, url]
+              properties:
+                season: { type: integer, minimum: 1, default: 1 }
+                episode: { type: integer, minimum: 1 }
+                title: { type: string }
+                url: { type: string, format: uri }
+                fileName: { type: string }
+      responses:
+        "201":
+          description: Episode registered
+    delete:
+      summary: Delete an episode and its R2 object, if any
+      parameters:
+        - in: query
+          name: season
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: episode
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Episode deleted
+  /v1/anime/{id}/uploads:
+    post:
+      summary: Start multipart upload and get signed R2 part URLs
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileName, fileSize, episode]
+              properties:
+                fileName: { type: string }
+                fileSize: { type: integer, minimum: 1 }
+                contentType: { type: string, default: video/mp4 }
+                season: { type: integer, minimum: 1, default: 1 }
+                episode: { type: integer, minimum: 1 }
+                title: { type: string }
+      responses:
+        "201":
+          description: Multipart upload initialized with part URLs
+  /v1/anime/{id}/uploads/complete:
+    post:
+      summary: Complete multipart upload and add episode to catalog
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, uploadId, parts, episode]
+              properties:
+                key: { type: string }
+                uploadId: { type: string }
+                season: { type: integer, default: 1 }
+                episode: { type: integer }
+                title: { type: string }
+                fileName: { type: string }
+                parts:
+                  type: array
+                  items:
+                    type: object
+                    required: [partNumber, etag]
+                    properties:
+                      partNumber: { type: integer }
+                      etag: { type: string }
+      responses:
+        "201":
+          description: Upload completed and episode added
+  /v1/anime/{id}/uploads/abort:
+    post:
+      summary: Abort an incomplete multipart upload
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, uploadId]
+              properties:
+                key: { type: string }
+                uploadId: { type: string }
+      responses:
+        "200":
+          description: Upload aborted
+  /v1/anime/{id}:
+    delete:
+      summary: Delete a series and its R2 episode objects
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Series deleted
+  /media/{key}:
+    get:
+      security: []
+      summary: Stream uploaded video with HTTP byte-range support
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Video content
+        "206":
+          description: Partial video content
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
