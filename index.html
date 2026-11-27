@@ -69,6 +69,7 @@
           <video id="video" playsinline controls></video>
           <iframe id="embed" class="embed" title="Video player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen hidden></iframe>
         </div>
+        <p id="mediaDiagnostic" role="status" aria-live="polite" style="margin:10px 4px 2px;color:#aeb4c7;font-size:12px;line-height:1.6;min-height:18px">פרטי תאימות הווידאו יוצגו כאן לאחר טעינת פרק.</p>
       </div>
       <div class="input-area">
         <label class="label" for="source">קישור לסרטון או לנגן מוטמע</label>
@@ -134,7 +135,38 @@
     }
     document.getElementById('load').addEventListener('click',loadSource);
     input.addEventListener('keydown',e=>{if(e.key==='Enter')loadSource()});
-    video.addEventListener('error',()=>{ if(video.currentSrc) uploadStatus.textContent = 'הנגן לא הצליח לטעון את קובץ הווידאו. ייתכן שהשרת חוסם ניגון ישיר או שהקובץ אינו בפורמט נתמך.'; });
+    const mediaDiagnostic = document.getElementById('mediaDiagnostic');
+    function showMediaDiagnostic(message){ mediaDiagnostic.textContent = message; }
+    video.addEventListener('loadstart',()=>showMediaDiagnostic('מתחיל לטעון את קובץ הווידאו…'));
+    video.addEventListener('loadedmetadata',()=>{
+      const size = video.videoWidth && video.videoHeight ? video.videoWidth + '×' + video.videoHeight : 'לא זוהו ממדי וידאו';
+      showMediaDiagnostic('הקובץ נטען. ממדי תמונה שזוהו בדפדפן: ' + size + '.');
+      if(!video.videoWidth || !video.videoHeight){
+        showMediaDiagnostic('Chrome לא זיהה רצועת תמונה בקובץ. אם יש קול בלבד, ייתכן שמקודד הווידאו אינו נתמך או שרצועת הווידאו אינה מזוהה.');
+      }
+    });
+    video.addEventListener('loadeddata',()=>{
+      if(video.videoWidth && video.videoHeight) showMediaDiagnostic('תמונת הווידאו זוהתה (' + video.videoWidth + '×' + video.videoHeight + ') והפריים הראשון נטען.');
+    });
+    video.addEventListener('playing',()=>{
+      const quality = typeof video.getVideoPlaybackQuality === 'function' ? video.getVideoPlaybackQuality() : null;
+      const frames = quality ? quality.totalVideoFrames : null;
+      if(video.videoWidth && video.videoHeight){
+        showMediaDiagnostic('הניגון פעיל · ' + video.videoWidth + '×' + video.videoHeight + (frames !== null ? ' · פריימים שפוענחו: ' + frames : ''));
+      }
+    });
+    video.addEventListener('error',()=>{
+      if(!video.currentSrc) return;
+      const errors = {
+        1:'טעינת הווידאו בוטלה.',
+        2:'שגיאת רשת בזמן טעינת הווידאו.',
+        3:'Chrome נכשל בפענוח הווידאו. ייתכן שמקודד התמונה אינו נתמך.',
+        4:'הקובץ או פורמט הווידאו אינם נתמכים בדפדפן.'
+      };
+      const code = video.error ? video.error.code : 0;
+      showMediaDiagnostic((errors[code] || 'הנגן לא הצליח לטעון את הווידאו.') + ' קוד שגיאה: ' + code + '.');
+      uploadStatus.textContent = 'בדיקת הנגן: ' + mediaDiagnostic.textContent;
+    });
 
     // Allow the website to open a specific episode through a shareable StreamPlayer URL.
     // The original embed remains inside its iframe, so its own ad flow is preserved.
