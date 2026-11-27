@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import threading
+import time
 import urllib.parse
 import webbrowser
 import tkinter as tk
@@ -87,31 +88,49 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     received += len(chunk)
 
             safe_name = os.path.basename(filename).replace("\r", "").replace("\n", "") or "episode.bin"
-            query = urllib.parse.urlencode({"name": safe_name})
-            path = f"/repos/{OWNER}/{REPO}/releases/{release_id}/assets?{query}"
-            conn = http.client.HTTPSConnection("uploads.github.com", timeout=3600)
-            conn.putrequest("POST", path)
-            conn.putheader("Authorization", "Bearer " + token)
-            conn.putheader("Accept", "application/vnd.github+json")
-            conn.putheader("X-GitHub-Api-Version", "2022-11-28")
-            conn.putheader("Content-Type", content_type)
-            conn.putheader("Content-Length", str(length))
-            conn.endheaders()
-            with open(temp_path, "rb") as src:
-                while True:
-                    chunk = src.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    conn.send(chunk)
-            response = conn.getresponse()
-            body = response.read()
-            conn.close()
-            try:
-                result = json.loads(body.decode("utf-8"))
-            except Exception:
-                result = {"message": body.decode("utf-8", "replace")[:1000]}
-            if response.status not in (200, 201):
-                self.send_json(response.status, result)
+
+            def send_asset(asset_name):
+                query = urllib.parse.urlencode({"name": asset_name})
+                path = f"/repos/{OWNER}/{REPO}/releases/{release_id}/assets?{query}"
+                conn = http.client.HTTPSConnection("uploads.github.com", timeout=3600)
+                conn.putrequest("POST", path)
+                conn.putheader("Authorization", "Bearer " + token)
+                conn.putheader("Accept", "application/vnd.github+json")
+                conn.putheader("X-GitHub-Api-Version", "2022-11-28")
+                conn.putheader("Content-Type", content_type)
+                conn.putheader("Content-Length", str(length))
+                conn.endheaders()
+                with open(temp_path, "rb") as src:
+                    while True:
+                        chunk = src.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        conn.send(chunk)
+                response = conn.getresponse()
+                body = response.read()
+                conn.close()
+                try:
+                    result = json.loads(body.decode("utf-8"))
+                except Exception:
+                    result = {"message": body.decode("utf-8", "replace")[:1000]}
+                return response.status, result
+
+            status, result = send_asset(safe_name)
+            errors = result.get("errors", []) if isinstance(result, dict) else []
+            duplicate_name = any(
+                isinstance(item, dict) and item.get("code") == "already_exists"
+                for item in errors
+            )
+            if status == 422 and duplicate_name:
+                stem, ext = os.path.splitext(safe_name)
+                retry_name = f"{stem}-{int(time.time())}-{time.time_ns() % 1000000:06d}{ext}"
+                status, result = send_asset(retry_name)
+                if isinstance(result, dict) and status in (200, 201):
+                    result["original_filename"] = safe_name
+                    result["stored_filename"] = retry_name
+
+            if status not in (200, 201):
+                self.send_json(status, result)
                 return
             self.send_json(200, result)
         except Exception as exc:
