@@ -195,8 +195,10 @@
         xhr.open('POST',endpoint);
         xhr.setRequestHeader('Accept','application/vnd.github+json');
         xhr.setRequestHeader('Authorization','Bearer '+token);
-        xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
-        xhr.setRequestHeader('X-GitHub-Api-Version','2022-11-28');
+        xhr.setRequestHeader('Content-Type','application/octet-stream');
+        // Do not send X-GitHub-Api-Version to uploads.github.com: it is not needed
+        // for the asset upload and can cause the browser's CORS preflight to fail.
+        xhr.timeout=0;
         xhr.upload.onprogress=(event)=>{
           if(event.lengthComputable){
             const percent=Math.round(event.loaded/event.total*100);
@@ -209,7 +211,8 @@
           if(xhr.status>=200&&xhr.status<300)resolve(data);
           else reject(new Error(data.message||'GitHub דחה את ההעלאה (HTTP '+xhr.status+').'));
         };
-        xhr.onerror=()=>reject(new Error('שגיאת רשת בזמן ההעלאה. נסה שוב.'));
+        xhr.onerror=()=>reject(new Error('הדפדפן חסם או איבד את החיבור לשרת ההעלאות של GitHub. בדוק חיבור, דפדפן והרשאות רשת.'));
+        xhr.ontimeout=()=>reject(new Error('ההעלאה נתקלה בפסק זמן ברשת. אפשר לנסות שוב.'));
         xhr.onabort=()=>reject(new Error('ההעלאה בוטלה.'));
         xhr.send(file);
       });
