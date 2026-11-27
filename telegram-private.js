@@ -1,5 +1,5 @@
-import { TelegramClient, Api } from "https://esm.sh/telegram@2.26.22?bundle";
-import { StringSession } from "https://esm.sh/telegram@2.26.22/sessions?bundle";
+import { TelegramClient, Api } from "https://esm.sh/teleproto@1.234.0";
+import { StringSession } from "https://esm.sh/teleproto@1.234.0/sessions";
 
 const SESSION_KEY = "streamplayer-telegram-session-v1";
 let client = null;
