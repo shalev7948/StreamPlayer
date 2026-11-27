@@ -17,18 +17,19 @@ The API does not proxy video bytes through the Worker. The Worker creates signed
 
 1. Create an R2 bucket named `streamplayer-videos`.
 2. In Cloudflare, create an R2 API token with Object Read & Write access to this bucket. Copy its Access Key ID and Secret Access Key.
-3. Deploy `api-worker.js` as a Worker.
-4. Attach an R2 bucket binding:
+3. Configure the bucket CORS policy using the included `r2-cors.json` (allow `PUT`, `GET`, `HEAD` and expose `ETag`). This is required when a browser uploads directly; ordinary bot/server clients do not enforce browser CORS.
+4. Deploy `api-worker.js` as a Worker.
+5. Attach an R2 bucket binding:
    - Variable name: `VIDEOS`
    - Bucket: `streamplayer-videos`
-5. Add these Worker secrets/variables:
+6. Add these Worker secrets/variables:
    - Secret `API_KEY`: a long random key used by your bots.
    - Secret `GITHUB_TOKEN`: fine-grained GitHub token for `shalev7948/StreamPlayer` with Contents: Read and write.
    - Secret `R2_ACCESS_KEY_ID`: R2 S3 Access Key ID.
    - Secret `R2_SECRET_ACCESS_KEY`: R2 S3 Secret Access Key.
    - Variable `R2_ACCOUNT_ID`: Cloudflare account ID.
    - Variable `R2_BUCKET`: `streamplayer-videos`.
-6. Deploy the Worker and use its `workers.dev` URL as the API base URL.
+7. Deploy the Worker and use its `workers.dev` URL as the API base URL.
 
 `wrangler.toml` is included as a starting point. Configure secrets with `wrangler secret put NAME`; never commit secret values.
 
