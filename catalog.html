@@ -92,7 +92,7 @@ function render(){
 }
 search.addEventListener('input',render);
 fetch(CATALOG_URL+'?t='+Date.now()).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()}).then(data=>{
- series=(Array.isArray(data.anime)?data.anime:[]).filter(a=>a&&typeof a.id==='string'&&/[a-z]/i.test(a.id)&&a.title);
+ series=(Array.isArray(data.anime)?data.anime:[]).filter(a=>a&&typeof a.id==='string'&&a.id.trim()&&a.title);
  render();
 }).catch(()=>{count.textContent='לא ניתן לטעון';box.innerHTML='<div class="empty" style="grid-column:1/-1"><strong>לא הצלחנו לטעון את הספרייה</strong>נסה לרענן את העמוד בעוד רגע.</div>'});
 </script>
