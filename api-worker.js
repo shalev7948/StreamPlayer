@@ -41,7 +41,7 @@ async function presignPart(env, key, uploadId, partNumber) {
     ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
     ["X-Amz-Credential", credential],
     ["X-Amz-Date", amzDate],
-    ["X-Amz-Expires", "3600"],
+    ["X-Amz-Expires", "604800"],
     ["X-Amz-SignedHeaders", "host"],
     ["partNumber", String(partNumber)],
     ["uploadId", uploadId]
