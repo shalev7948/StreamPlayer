@@ -66,7 +66,7 @@
     <section class="glass">
       <div class="player-wrap">
         <div class="screen" id="screen">
-          <video id="video" playsinline controls crossorigin="anonymous"></video>
+          <video id="video" playsinline controls></video>
           <iframe id="embed" class="embed" title="Video player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen hidden></iframe>
         </div>
       </div>
@@ -134,6 +134,7 @@
     }
     document.getElementById('load').addEventListener('click',loadSource);
     input.addEventListener('keydown',e=>{if(e.key==='Enter')loadSource()});
+    video.addEventListener('error',()=>{ if(video.currentSrc) uploadStatus.textContent = 'הנגן לא הצליח לטעון את קובץ הווידאו. ייתכן שהשרת חוסם ניגון ישיר או שהקובץ אינו בפורמט נתמך.'; });
 
     // Allow the website to open a specific episode through a shareable StreamPlayer URL.
     // The original embed remains inside its iframe, so its own ad flow is preserved.
