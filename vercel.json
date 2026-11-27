@@ -18,11 +18,11 @@
     },
     {
       "source": "/v1",
-      "destination": "/api/v1"
+      "destination": "/api?route=/v1"
     },
     {
       "source": "/v1/:path*",
-      "destination": "/api/v1/:path*"
+      "destination": "/api?route=/v1/:path*"
     }
   ]
 }
