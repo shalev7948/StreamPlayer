@@ -12,7 +12,15 @@
       "title": "שלומי",
       "poster": "https://cdn.discordapp.com/attachments/1573772412640698529/1575954424550133781/image.png?ex=6b0b296e&is=6b09d7ee&hm=3a1822dc0f98ca19e11d3e4faced48f867b4c0fbade1241b8b0efdf1c09ac9b6&",
       "description": "שלומי שלומי שלומי",
-      "episodes": []
+      "episodes": [
+        {
+          "season": 1,
+          "episode": 1,
+          "title": "פרק 1",
+          "url": "https://github.com/shalev7948/StreamPlayer/releases/download/streamplayer-videos/-1795809967-929300.mp4",
+          "fileName": "ללטף כלב.mp4"
+        }
+      ]
     }
   ]
 }
