@@ -1,90 +1,102 @@
 # StreamPlayer Bot API
 
-This API is designed for bots, scripts, automation and AI agents. It does not require the website or a browser UI. A client needs only an API key and an HTTP client.
+REST API for bots, scripts, automation and AI agents. No website or browser UI is required.
 
-## What it does
+## Storage model
 
-- Create and list anime series.
-- Upload very large video files directly from a bot/script to Cloudflare R2 using multipart uploads.
-- Resume/retry individual parts while the upload is in progress (the client retains the upload ID and completed part ETags).
-- Register an already-hosted HTTPS video URL.
-- Delete episodes and series, including R2 objects uploaded through this API.
-- Serve uploaded videos with HTTP byte-range support for seeking in players.
+Videos are stored as assets in the existing GitHub Release:
 
-The API does not proxy video bytes through the Worker. The Worker creates signed part URLs; the bot sends each file part directly to R2. A 1GB file is split into 32MiB parts by default.
+- Repository: shalev7948/StreamPlayer
+- Release tag: streamplayer-videos
+- Catalog: data/catalog.json
 
-## Required Cloudflare setup
+The API does **not** receive or proxy video bytes. It prepares a unique GitHub Release upload URL, then the bot sends the file directly from its machine to GitHub. This avoids Worker/Render/Vercel request-body limits and avoids R2 or any other external storage.
 
-1. Create an R2 bucket named `streamplayer-videos`.
-2. In Cloudflare, create an R2 API token with Object Read & Write access to this bucket. Copy its Access Key ID and Secret Access Key.
-3. Configure the bucket CORS policy using the included `r2-cors.json` (allow `PUT`, `GET`, `HEAD` and expose `ETag`). This is required when a browser uploads directly; ordinary bot/server clients do not enforce browser CORS.
-4. Deploy `api-worker.js` as a Worker.
-5. Attach an R2 bucket binding:
-   - Variable name: `VIDEOS`
-   - Bucket: `streamplayer-videos`
-6. Add these Worker secrets/variables:
-   - Secret `API_KEY`: a long random key used by your bots.
-   - Secret `GITHUB_TOKEN`: fine-grained GitHub token for `shalev7948/StreamPlayer` with Contents: Read and write.
-   - Secret `R2_ACCESS_KEY_ID`: R2 S3 Access Key ID.
-   - Secret `R2_SECRET_ACCESS_KEY`: R2 S3 Secret Access Key.
-   - Variable `R2_ACCOUNT_ID`: Cloudflare account ID.
-   - Variable `R2_BUCKET`: `streamplayer-videos`.
-7. Deploy the Worker and use its `workers.dev` URL as the API base URL.
+Each client uses a GitHub token with **Contents: Read and write** permission for shalev7948/StreamPlayer. The same token is used for API calls and the direct GitHub asset upload. Keep it in an environment variable or secret manager; never put it in website JavaScript, publish it, or commit it to the repository.
 
-`wrangler.toml` is included as a starting point. Configure secrets with `wrangler secret put NAME`; never commit secret values.
+## Deploy
+
+1. Deploy api-worker.js as a Cloudflare Worker (the Worker is only a small API control plane; it does not store video files).
+2. No R2 bucket, R2 credentials, API_KEY, or GITHUB_TOKEN Worker secret is needed.
+3. Use the Worker URL as the API base URL.
+4. Create a fine-grained GitHub token limited to shalev7948/StreamPlayer with Contents: Read and write.
+
+wrangler.toml is included. Deploy with the Cloudflare dashboard or Wrangler CLI. Do not add token values to wrangler.toml.
 
 ## Authentication
 
-Every endpoint except `GET /v1/health) and media playback requires:
+Send the GitHub token on every protected API request:
 
-```http
-Authorization: Bearer YOUR_API_KEY
-```
+~~~http
+Authorization: Bearer YOUR_GITHUB_TOKEN
+Content-Type: application/json
+~~~
 
-Keep the API key in the bot's environment variables or secret manager. Do not put it in public website JavaScript.
+The token is not stored by the Worker. The upload URL returned by the API is not a replacement for authentication: the direct upload request must also include the same GitHub token.
 
 ## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/v1/health` | Public health check |
-| GET | `/v1/anime` | List series |
-| POST | `/v1/anime` | Create series |
-| POST | `/v1/anime/{id}/episodes` | Register an existing HTTPS video URL |
-| POST | `/v1/anime/{id}/uploads` | Start multipart upload; returns signed R2 part URLs |
-| POST | `/v1/anime/{id}/uploads/complete` | Complete upload and add episode to catalog |
-| POST | `/v1/anime/{id}/uploads/abort` | Abort incomplete upload |
-| DELETE | `/v1/anime/{id}/episodes?season=1&episode=1` | Delete episode and its R2 object |
-| DELETE | `/v1/anime/{id}` | Delete series and its R2 episode objects |
+| GET | /v1/health | Public health check |
+| GET | /v1/anime | List all series |
+| POST | /v1/anime | Create a series |
+| POST | /v1/anime/{id}/episodes | Register an existing HTTPS video URL |
+| POST | /v1/anime/{id}/uploads | Prepare a direct GitHub Release asset upload |
+| POST | /v1/anime/{id}/uploads/complete | Verify uploaded asset and add episode to catalog |
+| POST | /v1/anime/{id}/uploads/abort | Delete an uploaded-but-unregistered asset |
+| DELETE | /v1/anime/{id}/episodes?season=1&episode=1 | Delete an episode and its GitHub asset |
+| DELETE | /v1/anime/{id} | Delete a series and its GitHub assets |
 
 ## Upload flow
 
-1. Call `POST /v1/anime/{id}/uploads` with `fileName`, `fileSize`, `contentType`, `season`, and `episode`.
-2. The API returns `uploadId`, `key`, and an array of signed part URLs.
-3. Split the local file into the returned part sizes. PUT each chunk to its matching URL. Save the `ETag` response header for every successful part.
-4. Call `POST /v1/anime/{id}/uploads/complete` with the same `key`, `uploadId`, metadata, and `parts: [{partNumber, etag}]`.
-5. The API completes the R2 multipart object and adds its playback URL to `data/catalog.json`.
+1. Call POST /v1/anime/{id}/uploads with JSON:
+   {"fileName":"episode.mp4","fileSize":1073741824,"contentType":"video/mp4","season":1,"episode":1,"title":"Episode 1"}.
+2. The API returns uploadUrl, uploadName, and releaseId.
+3. Send the raw file bytes directly to uploadUrl using **POST**, with Authorization: Bearer YOUR_GITHUB_TOKEN, Content-Type: video/mp4 (or the actual media type), and an accurate Content-Length. Do not wrap the bytes in JSON or multipart form data.
+4. Call POST /v1/anime/{id}/uploads/complete with releaseId, uploadName, fileSize, fileName, season, episode, and optional title.
+5. The API checks that GitHub has fully received the asset, then updates data/catalog.json. The website and Stremio catalog builder use the resulting url field as before.
 
-Signed URLs expire after seven days. If they expire, request new signed URLs is not yet exposed; restart the upload for now. Keep the upload ID and ETags safe until completion. R2 multipart uploads should be aborted if abandoned.
+If the upload fails after GitHub creates an incomplete asset, call the abort endpoint. The Python and Node examples perform this cleanup automatically.
 
-## Example request: create a series
+## Examples
 
-```bash
-curl -X POST "$API/v1/anime" \
-  -H "Authorization: Bearer $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"naruto","title":"Naruto","description":"Ninja anime"}'
-```
+Python (streams the file from disk in 8 MiB chunks):
 
-## Example clients
+~~~powershell
+$env:STREAMPLAYER_GITHUB_TOKEN="YOUR_TOKEN"
+python examples/upload_episode.py --api "https://YOUR-WORKER.workers.dev" --anime "naruto" --file "D:\Videos\episode.mp4" --season 1 --episode 1
+~~~
 
-- `examples/upload_episode.py` — Python CLI uploader.
-- `examples/upload_episode.mjs` — Node.js uploader.
+Node.js:
 
-## Storage and pricing
+~~~powershell
+$env:STREAMPLAYER_GITHUB_TOKEN="YOUR_TOKEN"
+node examples/upload_episode.mjs --api "https://YOUR-WORKER.workers.dev" --anime "naruto" --file "D:\Videos\episode.mp4" --season 1 --episode 1
+~~~
 
-Cloudflare R2 is separate object storage. It has a limited free monthly allowance, not unlimited free storage. Large libraries may incur storage and operation charges. The API's maximum declared file size is 5TiB; practical limits depend on the R2 plan and account configuration.
+- examples/upload_episode.py — Python CLI uploader.
+- examples/upload_episode.mjs — Node.js CLI uploader.
+- openapi.yaml — OpenAPI 3.1 API description.
 
-## Catalog compatibility
+## GitHub storage limits
 
-Completed uploads are added to the existing `data/catalog.json` structure under `anime[].episodes[]`, with `url` and `storageKey` fields. The website and Stremio catalog builder can continue using the episode URL field.
+This setup uses GitHub Releases, not unlimited storage. GitHub applies repository and release-asset limits and may restrict unusually large or excessive use. The upload endpoint requires a raw binary HTTP request and an authenticated client. Check GitHub's current limits before building a very large library. A video around 1 GB is sent directly from the client and does not pass through the Worker.
+
+## Compatibility
+
+Completed uploads are stored in the existing data/catalog.json schema:
+
+~~~json
+{
+  "season": 1,
+  "episode": 1,
+  "title": "Episode 1",
+  "url": "https://github.com/shalev7948/StreamPlayer/releases/download/streamplayer-videos/asset.mp4",
+  "fileName": "episode.mp4",
+  "githubAssetId": 123456,
+  "githubReleaseId": 123456
+}
+~~~
+
+The additional GitHub IDs allow the API to remove the corresponding release asset when an episode or series is deleted. Existing catalog entries continue to work unchanged.
