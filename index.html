@@ -81,30 +81,14 @@
     </section>
 
     <section class="glass upload-card" aria-labelledby="uploadTitle">
-      <h2 class="upload-title" id="uploadTitle">העלאת סרטון ל־GitHub Releases</h2>
-      <p class="upload-sub">בחר קובץ וידאו, העלה אותו למאגר שלך וקבל קישור שיתוף.</p>
-      <div class="upload-grid">
-        <div>
-          <label class="field-label" for="githubToken">מפתח גישה זמני ל־GitHub</label>
-          <input id="githubToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
-        </div>
-        <div>
-          <label class="field-label" for="videoFile">קובץ וידאו</label>
-          <input class="file-picker" id="videoFile" type="file" accept="video/*,.mp4,.mkv,.webm,.mov,.m4v,.avi">
-        </div>
-      </div>
-      <button class="upload-action" id="uploadButton" type="button">העלה וקבל קישור</button>
-      <div class="progress-track" id="progressTrack" hidden><div class="progress-fill" id="progressFill"></div></div>
+      <h2 class="upload-title" id="uploadTitle">העלאת פרק ל־GitHub Releases</h2>
+      <p class="upload-sub">העלאה ישירה מתוך האתר נחסמת כרגע על ידי מדיניות CORS של שרת ההעלאות של GitHub. אפשר להעלות דרך GitHub עצמו, ואז לקבל כאן את קישור הפרק.</p>
+      <a class="upload-action" id="githubReleaseLink" href="https://github.com/shalev7948/StreamPlayer/releases/edit/streamplayer-videos" target="_blank" rel="noopener noreferrer" style="display:grid;place-items:center;text-decoration:none;height:46px;border-radius:12px;background:#dce3ff;color:#14182a;font-weight:700">פתח את מסך העלאת הקבצים ב־GitHub</a>
+      <p class="hint">במסך שייפתח, גרור את קובץ הווידאו לאזור הקבצים המצורפים, המתן לסיום ההעלאה ולחץ על Update release. לאחר מכן חזור לכאן.</p>
+      <button class="upload-action" id="refreshAssetsButton" type="button">רענן והצג פרקים שהועלו</button>
       <p class="upload-status" id="uploadStatus" role="status" aria-live="polite"></p>
-      <div class="result-box" id="uploadResult">
-        <strong>הסרטון הועלה בהצלחה</strong>
-        <a class="result-link" id="resultLink" target="_blank" rel="noopener noreferrer"></a>
-        <div class="result-actions">
-          <button type="button" id="copyLinkButton">העתק קישור</button>
-          <button type="button" id="playUploadedButton">פתח בנגן</button>
-        </div>
-      </div>
-      <p class="security-note">מפתח הגישה נשאר בזיכרון הדפדפן בזמן ההעלאה בלבד ואינו נשמר באתר. כל קובץ שיועלה ל־Release ציבורי יהיה נגיש לכל מי שיש לו את הקישור. העלה רק סרטונים שיש לך זכות להפיץ.</p>
+      <div id="releaseAssets" class="result-box" style="display:none"></div>
+      <p class="security-note">ה־Release ציבורי, ולכן הקבצים שתעלה יהיו נגישים לכל מי שיש לו את הקישור. GitHub מגביל כל קובץ Release לפחות מ־2 GiB.</p>
     </section>
     <div class="footer">StreamPlayer · נבנה לצפייה נוחה</div>
   </main>
@@ -159,104 +143,64 @@
       loadSource();
     }
 
-    const tokenInput = document.getElementById('githubToken');
-    const fileInput = document.getElementById('videoFile');
-    const uploadButton = document.getElementById('uploadButton');
     const uploadStatus = document.getElementById('uploadStatus');
-    const progressTrack = document.getElementById('progressTrack');
-    const progressFill = document.getElementById('progressFill');
-    const uploadResult = document.getElementById('uploadResult');
-    const resultLink = document.getElementById('resultLink');
-    const RELEASE_TAG = 'streamplayer-videos';
+    const assetsBox = document.getElementById('releaseAssets');
+    const refreshAssetsButton = document.getElementById('refreshAssetsButton');
     const API_ROOT = 'https://api.github.com/repos/shalev7948/StreamPlayer';
-    function githubHeaders(token){
-      return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'};
-    }
-    async function getOrCreateRelease(token){
-      const headers=githubHeaders(token);
-      let response=await fetch(API_ROOT+'/releases/tags/'+RELEASE_TAG,{headers});
-      if(response.ok)return await response.json();
-      if(response.status!==404){
-        const err=await response.json().catch(()=>({}));
-        throw new Error(err.message||'לא הצלחתי לבדוק את ה־Release ב־GitHub.');
-      }
-      response=await fetch(API_ROOT+'/releases',{
-        method:'POST',headers:{...headers,'Content-Type':'application/json'},
-        body:JSON.stringify({tag_name:RELEASE_TAG,name:'StreamPlayer Videos',body:'Video files uploaded through StreamPlayer.'})
-      });
-      const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(data.message||'לא הצלחתי ליצור Release.');
-      return data;
-    }
-    function uploadAsset(uploadUrl,token,file,name){
-      return new Promise((resolve,reject)=>{
-        const endpoint=uploadUrl.replace(/\{\?name,label\}$/,'')+'?name='+encodeURIComponent(name);
-        const xhr=new XMLHttpRequest();
-        xhr.open('POST',endpoint);
-        xhr.setRequestHeader('Accept','application/vnd.github+json');
-        xhr.setRequestHeader('Authorization','Bearer '+token);
-        xhr.setRequestHeader('Content-Type','application/octet-stream');
-        // Do not send X-GitHub-Api-Version to uploads.github.com: it is not needed
-        // for the asset upload and can cause the browser's CORS preflight to fail.
-        xhr.timeout=0;
-        xhr.upload.onprogress=(event)=>{
-          if(event.lengthComputable){
-            const percent=Math.round(event.loaded/event.total*100);
-            progressFill.style.width=percent+'%';
-            uploadStatus.textContent='מעלה את הסרטון… '+percent+'%';
-          }
-        };
-        xhr.onload=()=>{
-          let data={};try{data=JSON.parse(xhr.responseText)}catch(e){}
-          if(xhr.status>=200&&xhr.status<300)resolve(data);
-          else reject(new Error(data.message||'GitHub דחה את ההעלאה (HTTP '+xhr.status+').'));
-        };
-        xhr.onerror=()=>reject(new Error('הדפדפן חסם או איבד את החיבור לשרת ההעלאות של GitHub. בדוק חיבור, דפדפן והרשאות רשת.'));
-        xhr.ontimeout=()=>reject(new Error('ההעלאה נתקלה בפסק זמן ברשת. אפשר לנסות שוב.'));
-        xhr.onabort=()=>reject(new Error('ההעלאה בוטלה.'));
-        xhr.send(file);
-      });
-    }
-    uploadButton.addEventListener('click',async()=>{
-      const token=tokenInput.value.trim();
-      const file=fileInput.files&&fileInput.files[0];
-      uploadResult.style.display='none';
-      progressFill.style.width='0%';
-      progressTrack.hidden=false;
-      if(!token){uploadStatus.textContent='צריך להזין מפתח גישה ל־GitHub.';return}
-      if(!file){uploadStatus.textContent='צריך לבחור קובץ וידאו.';return}
-      if(file.size>=2*1024*1024*1024){uploadStatus.textContent='הקובץ גדול מדי. GitHub מגביל כל קובץ Release לפחות מ־2 GiB.';return}
-      uploadButton.disabled=true;
-      uploadButton.textContent='מעלה…';
+    async function refreshReleaseAssets(){
+      refreshAssetsButton.disabled = true;
+      refreshAssetsButton.textContent = 'בודק ב־GitHub…';
+      uploadStatus.textContent = 'טוען את רשימת הפרקים…';
+      assetsBox.style.display = 'none';
       try{
-        uploadStatus.textContent='מתחבר ל־GitHub…';
-        const release=await getOrCreateRelease(token);
-        const safeName=file.name.replace(/[^\p{L}\p{N}._ -]/gu,'_');
-        const assetName=Date.now()+'-'+safeName;
-        const asset=await uploadAsset(release.upload_url,token,file,assetName);
-        if(!asset.browser_download_url)throw new Error('הקובץ הועלה, אבל GitHub לא החזיר קישור הורדה.');
-        resultLink.href=asset.browser_download_url;
-        resultLink.textContent=asset.browser_download_url;
-        uploadResult.style.display='block';
-        uploadStatus.textContent='ההעלאה הושלמה.';
-        progressFill.style.width='100%';
-        tokenInput.value='';
+        const response = await fetch(API_ROOT + '/releases/tags/streamplayer-videos', {
+          headers: {'Accept':'application/vnd.github+json'}
+        });
+        const data = await response.json().catch(()=>({}));
+        if(!response.ok) throw new Error(data.message || 'לא הצלחתי לקרוא את רשימת הקבצים מ־GitHub.');
+        const assets = (data.assets || []).filter(asset => asset.state === 'uploaded');
+        if(!assets.length){
+          uploadStatus.textContent = 'עדיין לא נמצאו פרקים ב־Release. אם העלית עכשיו, ודא שלחצת Update release ב־GitHub ואז נסה לרענן.';
+          return;
+        }
+        assetsBox.innerHTML = '<strong>פרקים שהועלו (' + assets.length + ')</strong>';
+        assets.forEach(asset => {
+          const row = document.createElement('div');
+          row.style.cssText = 'border-top:1px solid #ffffff18;margin-top:12px;padding-top:12px';
+          const name = document.createElement('div');
+          name.textContent = asset.name;
+          name.style.cssText = 'font-weight:700;font-size:13px;overflow-wrap:anywhere';
+          const meta = document.createElement('div');
+          meta.textContent = (asset.size / 1024 / 1024).toFixed(1) + ' MB';
+          meta.style.cssText = 'color:#9295a3;font-size:11px;margin:4px 0 9px';
+          const link = document.createElement('a');
+          link.href = asset.browser_download_url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'פתח קישור לפרק';
+          link.className = 'result-link';
+          const play = document.createElement('button');
+          play.type = 'button';
+          play.textContent = 'נגן את הפרק';
+          play.addEventListener('click', () => {
+            input.value = asset.browser_download_url;
+            loadSource();
+            window.scrollTo({top:0,behavior:'smooth'});
+          });
+          row.append(name, meta, link, play);
+          assetsBox.appendChild(row);
+        });
+        assetsBox.style.display = 'block';
+        uploadStatus.textContent = 'נמצאו ' + assets.length + ' פרקים. אפשר לפתוח קישור או לנגן ישירות.';
       }catch(error){
-        uploadStatus.textContent='שגיאה: '+(error.message||'לא ניתן להשלים את ההעלאה.');
+        uploadStatus.textContent = 'שגיאה: ' + (error.message || 'לא ניתן לטעון את הקבצים.');
       }finally{
-        uploadButton.disabled=false;
-        uploadButton.textContent='העלה וקבל קישור';
+        refreshAssetsButton.disabled = false;
+        refreshAssetsButton.textContent = 'רענן והצג פרקים שהועלו';
       }
-    });
-    document.getElementById('copyLinkButton').addEventListener('click',async()=>{
-      try{await navigator.clipboard.writeText(resultLink.href);uploadStatus.textContent='הקישור הועתק.'}
-      catch(e){uploadStatus.textContent='לא הצלחתי להעתיק אוטומטית. אפשר להעתיק את הקישור שמופיע מעל.'}
-    });
-    document.getElementById('playUploadedButton').addEventListener('click',()=>{
-      input.value=resultLink.href;
-      loadSource();
-      window.scrollTo({top:0,behavior:'smooth'});
-    });
+    }
+    refreshAssetsButton.addEventListener('click', refreshReleaseAssets);
+
   </script>
 </body>
 </html>
