@@ -1,3 +1,4 @@
+// StreamPlayer Telegram browser entry — built into telegram-private.bundle.js by GitHub Actions.
 import { TelegramClient, Api } from "teleproto";
 import { StringSession } from "teleproto/sessions";
 
