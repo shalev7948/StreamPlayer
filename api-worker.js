@@ -30,11 +30,11 @@ async function handler(req){
    const id=decodeURIComponent(p[2]),anime=catalog.anime.find(a=>a.id===id);if(!anime)return err("Anime not found",404);
    if(req.method==="DELETE"&&p.length===3){catalog.anime=catalog.anime.filter(a=>a.id!==id);await saveCatalog(token,catalog,sha);return json({ok:true,deleted:id});}
    if(req.method==="POST"&&p.length===4&&p[3]==="episodes"){
-    const season=Math.max(1,Number(req.headers.get("x-season")||1)),episode=Math.max(1,Number(req.headers.get("x-episode")||1));
+    let season=Math.max(1,Number(req.headers.get("x-season")||1)),episode=Math.max(1,Number(req.headers.get("x-episode")||1));
     const title=req.headers.get("x-episode-title")||("Episode "+episode);
     let url="",fileName="";
     if((req.headers.get("content-type")||"").startsWith("application/json")){
-      const b=await req.json();url=String(b.url||"");fileName=String(b.fileName||"");if(!/^https:\/\//i.test(url))return err("A valid HTTPS url is required");
+      const b=await req.json();season=Math.max(1,Number(b.season||season));episode=Math.max(1,Number(b.episode||episode));url=String(b.url||"");fileName=String(b.fileName||"");if(!/^https:\/\//i.test(url))return err("A valid HTTPS url is required");if(req.headers.get("x-season")===null&&b.season){}
     }else{
       const size=Number(req.headers.get("content-length")||0);if(size>MAX_UPLOAD)return err("This API upload endpoint supports files up to 90 MiB. Use the StreamPlayer desktop uploader for larger episodes.",413);
       const name=safeName(decodeURIComponent(req.headers.get("x-file-name")||"episode.bin"));fileName=name;
