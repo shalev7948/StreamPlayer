@@ -62,10 +62,10 @@
   <main class="shell">
     <header>
       <div class="brand"><span class="mark">▶</span><span>StreamPlayer</span></div>
-      <span style="display:flex;align-items:center;gap:10px"><a href="./admin.html" style="color:#cbd5ff;text-decoration:none;font-size:13px">ניהול הספרייה ↗</a><span class="status">נגן וידאו</span></span>
+      <span style="display:flex;align-items:center;gap:10px"><a href="./catalog.html" style="color:#cbd5ff;text-decoration:none;font-size:13px">ספרייה</a><a href="./stremio.html" style="color:#cbd5ff;text-decoration:none;font-size:13px">Stremio</a><a href="./admin.html" style="color:#cbd5ff;text-decoration:none;font-size:13px">ניהול</a><span class="status">StreamPlayer</span></span>
     </header>
-    <h1>הצפייה שלך, במקום אחד.</h1>
-    <p class="sub">הדבק קישור לפרק והפעל אותו בנגן.</p>
+    <h1>ממשיכים בדיוק מהפרק שלך.</h1>
+    <p class="sub">נגן פשוט ונוח לכל הפרקים שלך. אפשר לפתוח פרק מהספרייה או להדביק קישור ישירות.</p>
     <section class="glass">
       <div class="player-wrap">
         <div class="screen" id="screen">
@@ -84,15 +84,13 @@
       </div>
     </section>
 
-    <section class="glass upload-card" aria-labelledby="uploadTitle">
-      <h2 class="upload-title" id="uploadTitle">העלאת פרק ל־GitHub Releases</h2>
-      <p class="upload-sub">העלאה ישירה מתוך האתר נחסמת כרגע על ידי מדיניות CORS של שרת ההעלאות של GitHub. אפשר להעלות דרך GitHub עצמו, ואז לקבל כאן את קישור הפרק.</p>
-      <a class="upload-action" id="githubReleaseLink" href="https://github.com/shalev7948/StreamPlayer/releases/edit/streamplayer-videos" target="_blank" rel="noopener noreferrer" style="display:grid;place-items:center;text-decoration:none;height:46px;border-radius:12px;background:#dce3ff;color:#14182a;font-weight:700">פתח את מסך העלאת הקבצים ב־GitHub</a>
-      <p class="hint">במסך שייפתח, גרור את קובץ הווידאו לאזור הקבצים המצורפים, המתן לסיום ההעלאה ולחץ על Update release. לאחר מכן חזור לכאן.</p>
-      <button class="upload-action" id="refreshAssetsButton" type="button">רענן והצג פרקים שהועלו</button>
-      <p class="upload-status" id="uploadStatus" role="status" aria-live="polite"></p>
-      <div id="releaseAssets" class="result-box" style="display:none"></div>
-      <p class="security-note">ה־Release ציבורי, ולכן הקבצים שתעלה יהיו נגישים לכל מי שיש לו את הקישור. GitHub מגביל כל קובץ Release לפחות מ־2 GiB.</p>
+    <section class="glass upload-card" style="padding:22px;margin-top:18px">
+      <h2 class="upload-title">ממשיכים מכאן</h2>
+      <p class="upload-sub">מחפש פרק מסוים? פתח את הספרייה כדי למצוא סדרה, לצפות בפרקים או להוריד אותם. לניהול והעלאת תוכן היכנס לאזור הניהול.</p>
+      <div class="result-actions">
+        <a href="./catalog.html" style="display:grid;place-items:center;flex:1;min-width:140px;height:46px;border-radius:12px;background:#dce3ff;color:#14182a;text-decoration:none;font-weight:700">לספריית האנימה</a>
+        <a href="./admin.html" style="display:grid;place-items:center;flex:1;min-width:140px;height:46px;border-radius:12px;background:#ffffff12;color:#e7eaff;text-decoration:none;border:1px solid var(--line);font-weight:700">ניהול והעלאות</a>
+      </div>
     </section>
     <div class="footer">StreamPlayer · נבנה לצפייה נוחה</div>
   </main>
@@ -168,7 +166,6 @@
       };
       const code = video.error ? video.error.code : 0;
       showMediaDiagnostic((errors[code] || 'הנגן לא הצליח לטעון את הווידאו.') + ' קוד שגיאה: ' + code + '.');
-      uploadStatus.textContent = 'בדיקת הנגן: ' + mediaDiagnostic.textContent;
     });
 
     // Allow the website to open a specific episode through a shareable StreamPlayer URL.
@@ -179,61 +176,7 @@
       loadSource();
     }
 
-    const uploadStatus = document.getElementById('uploadStatus');
-    const assetsBox = document.getElementById('releaseAssets');
-    const refreshAssetsButton = document.getElementById('refreshAssetsButton');
-    const API_ROOT = 'https://api.github.com/repos/shalev7948/StreamPlayer';
-    async function refreshReleaseAssets(){
-      refreshAssetsButton.disabled = true;
-      refreshAssetsButton.textContent = 'בודק ב־GitHub…';
-      uploadStatus.textContent = 'טוען את רשימת הפרקים…';
-      assetsBox.style.display = 'none';
-      try{
-        const response = await fetch(API_ROOT + '/releases/tags/streamplayer-videos');
-        const data = await response.json().catch(()=>({}));
-        if(!response.ok) throw new Error(data.message || 'לא הצלחתי לקרוא את רשימת הקבצים מ־GitHub.');
-        const assets = (data.assets || []).filter(asset => asset.state === 'uploaded');
-        if(!assets.length){
-          uploadStatus.textContent = 'עדיין לא נמצאו פרקים ב־Release. אם העלית עכשיו, ודא שלחצת Update release ב־GitHub ואז נסה לרענן.';
-          return;
-        }
-        assetsBox.innerHTML = '<strong>פרקים שהועלו (' + assets.length + ')</strong>';
-        assets.forEach(asset => {
-          const row = document.createElement('div');
-          row.style.cssText = 'border-top:1px solid #ffffff18;margin-top:12px;padding-top:12px';
-          const name = document.createElement('div');
-          name.textContent = asset.name;
-          name.style.cssText = 'font-weight:700;font-size:13px;overflow-wrap:anywhere';
-          const meta = document.createElement('div');
-          meta.textContent = (asset.size / 1024 / 1024).toFixed(1) + ' MB';
-          meta.style.cssText = 'color:#9295a3;font-size:11px;margin:4px 0 9px';
-          const link = document.createElement('a');
-          link.href = asset.browser_download_url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = 'פתח קישור לפרק';
-          link.className = 'result-link';
-          const play = document.createElement('button');
-          play.type = 'button';
-          play.textContent = 'נגן את הפרק';
-          play.addEventListener('click', () => {
-            input.value = asset.browser_download_url;
-            loadSource();
-            window.scrollTo({top:0,behavior:'smooth'});
-          });
-          row.append(name, meta, link, play);
-          assetsBox.appendChild(row);
-        });
-        assetsBox.style.display = 'block';
-        uploadStatus.textContent = 'נמצאו ' + assets.length + ' פרקים. אפשר לפתוח קישור או לנגן ישירות.';
-      }catch(error){
-        uploadStatus.textContent = 'שגיאה: ' + (error.message || 'לא ניתן לטעון את הקבצים.');
-      }finally{
-        refreshAssetsButton.disabled = false;
-        refreshAssetsButton.textContent = 'רענן והצג פרקים שהועלו';
-      }
-    }
-    refreshAssetsButton.addEventListener('click', refreshReleaseAssets);
+
 
   </script>
 </body>
