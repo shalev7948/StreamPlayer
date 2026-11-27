@@ -1,90 +1,58 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b12">
-<title>StreamPlayer · סריקת Telegram</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b12">
+<title>StreamPlayer · השוואת קטלוג</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#ffffff14;--text:#f4f6ff;--muted:#929bb1;--accent:#b9c8ff;--green:#75d6a1;--amber:#f0c879;--red:#ff8995}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#283456 0,transparent 52%),var(--bg);color:var(--text);font-family:Heebo,sans-serif}
-.shell{width:min(1120px,calc(100% - 30px));margin:auto;padding:26px 0 64px}
-header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:34px}
-.brand{font-weight:800;font-size:18px}.brand a{color:inherit;text-decoration:none}.tag{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:#cbd3e8}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:0}.sub{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.heroIcon{width:54px;height:54px;border:1px solid #aebfff33;border-radius:17px;display:grid;place-items:center;background:#aebfff12;font-size:25px}
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(290px,.9fr);gap:16px;margin-top:24px}
-.card{background:linear-gradient(145deg,#ffffff0d,#ffffff04);border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 18px 55px #0003}
-.field{margin-top:15px}.field label{display:block;color:#cbd2e5;font-size:12px;margin-bottom:7px}
-input{width:100%;background:#090d17;border:1px solid var(--line);border-radius:11px;padding:12px 13px;color:var(--text);font:inherit;font-size:13px;outline:none}input:focus{border-color:#aebfff88}
-.help{font-size:11px;color:var(--muted);line-height:1.7;margin-top:7px}
-.btn{border:0;border-radius:11px;padding:11px 16px;background:#dce4ff;color:#131a2c;font:700 13px Heebo;cursor:pointer}.btn.secondary{background:#ffffff0b;color:#e8ecff;border:1px solid var(--line)}.btn:disabled{opacity:.42;cursor:not-allowed}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
-.statusline{display:flex;align-items:center;gap:8px;color:var(--amber);font-size:12px;margin-top:15px}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{padding:14px;border:1px solid var(--line);border-radius:14px;background:#090d17}.stat strong{display:block;font-size:25px;line-height:1.3}.stat span{font-size:11px;color:var(--muted)}
+:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--line:#ffffff17;--text:#f4f6ff;--muted:#929bb1;--accent:#b9c8ff;--green:#75d6a1;--amber:#f0c879;--red:#ff8995}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#283456 0,transparent 52%),var(--bg);color:var(--text);font-family:Heebo,sans-serif}.shell{width:min(1120px,calc(100% - 30px));margin:auto;padding:26px 0 64px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:34px}.brand{font-weight:800;font-size:18px}.brand a{color:inherit;text-decoration:none}.tag{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:#cbd3e8}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:0}.sub{color:var(--muted);font-size:13px;line-height:1.8;margin:0}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.heroIcon{width:54px;height:54px;border:1px solid #aebfff33;border-radius:17px;display:grid;place-items:center;background:#aebfff12;font-size:25px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(290px,.9fr);gap:16px;margin-top:24px}.card{background:linear-gradient(145deg,#ffffff0d,#ffffff04);border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 18px 55px #0003}
+.field{margin-top:15px}.field label{display:block;color:#cbd2e5;font-size:12px;margin-bottom:7px}input[type=file]{width:100%;background:#090d17;border:1px dashed #aebfff55;border-radius:11px;padding:13px;color:#cbd3e8;font:inherit;font-size:12px}
+.help{font-size:11px;color:var(--muted);line-height:1.7;margin-top:7px}.btn{border:0;border-radius:11px;padding:11px 16px;background:#dce4ff;color:#131a2c;font:700 13px Heebo;cursor:pointer}.btn.secondary{background:#ffffff0b;color:#e8ecff;border:1px solid var(--line)}.btn:disabled{opacity:.42;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.statusline{display:flex;align-items:center;gap:8px;color:var(--amber);font-size:12px;margin-top:15px}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{padding:14px;border:1px solid var(--line);border-radius:14px;background:#090d17}.stat strong{display:block;font-size:25px;line-height:1.3}.stat span{font-size:11px;color:var(--muted)}
 .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.filter{display:flex;gap:6px;flex-wrap:wrap}.filter button{border:1px solid var(--line);border-radius:30px;background:transparent;color:#aeb7cd;padding:6px 11px;font:500 11px Heebo;cursor:pointer}.filter button.active{background:#aebfff1a;border-color:#aebfff66;color:#e7ecff}
-.empty{padding:30px 16px;text-align:center;border:1px dashed #ffffff22;border-radius:14px;color:var(--muted);font-size:12px;line-height:1.8}
-.series{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.poster{width:44px;height:58px;border-radius:8px;background:linear-gradient(140deg,#222b42,#101522);display:grid;place-items:center;color:#66718c;font-size:18px;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover}.seriesName{font-size:13px;font-weight:700}.seriesMeta{font-size:11px;color:var(--muted);margin-top:3px}.count{font-size:11px;border-radius:20px;padding:5px 9px;background:#f0c87914;color:var(--amber);white-space:nowrap}
-.notice{padding:13px 14px;border-radius:12px;background:#f0c8790c;border:1px solid #f0c87925;color:#e5d5ae;font-size:11px;line-height:1.8;margin-top:16px}
+.empty{padding:30px 16px;text-align:center;border:1px dashed #ffffff22;border-radius:14px;color:var(--muted);font-size:12px;line-height:1.8}.notice{padding:13px 14px;border-radius:12px;background:#f0c8790c;border:1px solid #f0c87925;color:#e5d5ae;font-size:11px;line-height:1.8;margin-top:16px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line)}th{color:#aeb9d2;font-weight:600;background:#ffffff08}tr:last-child td{border-bottom:0}.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px}.missing{background:#f0c87918;color:var(--amber)}.present{background:#75d6a118;color:var(--green)}
 footer{text-align:center;color:#69738a;font-size:11px;margin-top:25px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start}.statgrid{gap:7px}.stat{padding:11px}.stat strong{font-size:22px}.card{padding:16px}}
-</style>
-</head>
-<body>
-<main class="shell">
-<header><div class="brand"><a href="./">▶ StreamPlayer</a> <span style="color:#76819a;font-weight:500">/ Telegram Importer</span></div><span class="tag">כלי ניהול</span></header>
-<section class="hero">
- <div><h1>סריקה מהירה</h1><p class="sub">בדיקת הערוצים בטלגרם מול ספריית StreamPlayer וזיהוי פרקים שעדיין חסרים.</p></div>
- <div class="heroIcon" aria-hidden="true">⌕</div>
-</section>
+</style></head><body><main class="shell">
+<header><div class="brand"><a href="./">▶ StreamPlayer</a> <span style="color:#76819a;font-weight:500">/ Catalog Checker</span></div><span class="tag">כלי ניהול</span></header>
+<section class="hero"><div><h1>השוואת קטלוג</h1><p class="sub">טען רשימת מטא־דאטה של סדרות ופרקים והשווה אותה לקטלוג StreamPlayer.</p></div><div class="heroIcon" aria-hidden="true">⌕</div></section>
 <div class="grid">
- <section class="card">
-  <div class="row"><h2>מקור הסריקה</h2><span class="tag">Telegram</span></div>
-  <div class="field"><label for="mainChannel">קישור לערוץ הראשי</label><input id="mainChannel" placeholder="https://t.me/channel_name" autocomplete="url"><div class="help">הערוץ שמכיל קישורים לערוצי הסדרות.</div></div>
-  <div class="field"><label for="scanDepth">טווח בדיקה</label><input id="scanDepth" type="number" min="1" max="10000" value="500" inputmode="numeric"><div class="help">מספר ההודעות האחרונות בערוץ הראשי ובכל ערוץ סדרה.</div></div>
-  <div class="actions"><button class="btn" id="scanBtn">התחל סריקה מהירה</button><button class="btn secondary" id="resetBtn">איפוס</button></div>
-  <div class="statusline" id="scanStatus"><span class="dot"></span><span>מנוע הסריקה בענן עדיין לא חובר.</span></div>
-  <div class="notice">זהו מסך הניהול. כדי לבצע סריקה אמיתית נדרש לחבר את חשבון Telegram ואת שירות הסריקה בענן. כרגע לחיצה על סריקה לא תוריד או תעלה קבצים.</div>
- </section>
- <section class="card">
-  <div class="sectionHead"><h2>תוצאות הסריקה האחרונה</h2><span class="tag" id="scanDate">טרם נסרק</span></div>
-  <div class="statgrid">
-   <div class="stat"><strong id="seriesCount">—</strong><span>סדרות שנמצאו</span></div>
-   <div class="stat"><strong id="episodeCount">—</strong><span>פרקים בטלגרם</span></div>
-   <div class="stat"><strong id="missingCount">—</strong><span>פרקים חסרים</span></div>
-  </div>
-  <div style="margin-top:17px"><div class="row"><span class="sub">התקדמות הסריקה</span><span class="sub" id="progressText">0%</span></div><div style="height:6px;background:#ffffff12;border-radius:9px;margin-top:8px;overflow:hidden"><div id="progressBar" style="height:100%;width:0;background:#b9c8ff;border-radius:9px"></div></div></div>
-  <div class="empty" style="margin-top:17px">עדיין אין תוצאות להצגה.<br>לאחר חיבור מנוע הסריקה, כאן יוצגו הסדרות והפרקים שנמצאו.</div>
- </section>
-</div>
-<section class="card" style="margin-top:16px">
- <div class="sectionHead"><div><h2>השוואה מול הקטלוג</h2><p class="sub">הסדרות והפרקים שיימצאו בטלגרם יושוו לקטלוג הקיים.</p></div></div>
- <div class="filter" style="margin-bottom:12px"><button class="active" type="button">הכול</button><button type="button">חסרים בלבד</button><button type="button">כבר קיימים</button></div>
- <div class="empty">הטבלה תתמלא לאחר סריקה מוצלחת.<br>לכל סדרה יוצגו מספר הפרקים בטלגרם, מספר הפרקים באתר וכמות הפרקים החסרים.</div>
- <div class="actions"><button class="btn" disabled>ייבא פרקים חסרים</button><button class="btn secondary" disabled>ייצא דוח סריקה</button></div>
+<section class="card"><div class="row"><h2>קובץ מקור</h2><span class="tag">JSON</span></div>
+<div class="field"><label for="manifest">בחר קובץ רשימה</label><input id="manifest" type="file" accept=".json,application/json"><div class="help">מבנה צפוי: אובייקט עם anime ובתוכו סדרות עם title ו־episodes. בכל פרק: episode ומספר season אופציונלי.</div></div>
+<div class="actions"><button class="btn" id="compareBtn">השווה מול הקטלוג</button><button class="btn secondary" id="resetBtn">איפוס</button></div>
+<div class="statusline" id="status"><span class="dot"></span><span>מוכן. הקטלוג ייטען מ־GitHub בזמן ההשוואה.</span></div>
+<div class="notice">הכלי משווה מטא־דאטה בלבד. הוא לא מתחבר לחשבון Telegram, לא סורק ערוצים ולא מוריד או מעלה סרטונים. השתמש רק ברשימות ובמדיה שיש לך הרשאה להשתמש ולהפיץ.</div>
 </section>
-<footer>StreamPlayer · Telegram Quick Scan</footer>
-</main>
+<section class="card"><div class="sectionHead"><h2>תוצאות</h2><span class="tag" id="date">טרם בוצעה השוואה</span></div>
+<div class="statgrid"><div class="stat"><strong id="seriesN">—</strong><span>סדרות ברשימה</span></div><div class="stat"><strong id="episodeN">—</strong><span>פרקים ברשימה</span></div><div class="stat"><strong id="missingN">—</strong><span>פרקים שלא בקטלוג</span></div></div>
+<div class="help" id="summary" style="margin-top:16px">לא נטענו תוצאות.</div></section></div>
+<section class="card" style="margin-top:16px"><div class="sectionHead"><div><h2>פירוט לפי סדרה</h2><p class="sub">אפשר לסנן בין פרקים חסרים לפרקים שכבר קיימים.</p></div></div>
+<div class="filter" style="margin-bottom:12px"><button class="active" data-filter="all">הכול</button><button data-filter="missing">חסרים בלבד</button><button data-filter="present">כבר קיימים</button></div>
+<div id="results" class="empty">בחר קובץ JSON ולחץ על „השווה מול הקטלוג”.</div>
+<div class="actions"><button class="btn secondary" id="exportBtn" disabled>ייצא דוח CSV</button></div></section>
+<footer>StreamPlayer · Catalog Checker</footer></main>
 <script>
-const $=id=>document.getElementById(id);
-$('scanBtn').addEventListener('click',()=>{
- const channel=$('mainChannel').value.trim();
- if(!channel){$('scanStatus').innerHTML='<span class="dot"></span><span>יש להזין קישור לערוץ הראשי לפני הסריקה.</span>';return}
- if(!/^https?:\/\/(www\.)?t\.me\//i.test(channel) && !/^@[a-zA-Z0-9_]{5,}$/.test(channel)){
-  $('scanStatus').innerHTML='<span class="dot"></span><span>הקישור לא נראה תקין. הזן קישור t.me או שם משתמש שמתחיל ב־@.</span>';return;
- }
- $('scanStatus').innerHTML='<span class="dot"></span><span>הממשק מוכן, אך מנוע הסריקה בענן עדיין לא מחובר. לא בוצעה סריקה.</span>';
-});
-$('resetBtn').addEventListener('click',()=>{
- $('mainChannel').value='';$('scanDepth').value='500';
- $('scanStatus').innerHTML='<span class="dot"></span><span>מנוע הסריקה בענן עדיין לא חובר.</span>';
-});
-document.querySelectorAll('.filter button').forEach(button=>button.addEventListener('click',()=>{
- document.querySelectorAll('.filter button').forEach(item=>item.classList.remove('active'));
- button.classList.add('active');
-}));
-</script>
-</body>
-</html>
+const CATALOG_URL='https://raw.githubusercontent.com/shalev7948/StreamPlayer/main/data/catalog.json';
+const $=id=>document.getElementById(id);let rows=[],filter='all';
+const norm=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9א-ת]/g,'');
+const episodeKey=e=>(Number(e.season)||1)+':'+Number(e.episode);
+function setStatus(t,color='var(--amber)'){$('status').style.color=color;$('status').innerHTML='<span class="dot"></span><span>'+t+'</span>'}
+function render(){const visible=rows.filter(r=>filter==='all'||r.state===filter);if(!visible.length){$('results').className='empty';$('results').textContent='אין פרקים להצגה במסנן הזה.';return}
+$('results').className='tablewrap';$('results').innerHTML='<table><thead><tr><th>סדרה</th><th>עונה</th><th>פרק</th><th>שם פרק</th><th>מצב בקטלוג</th></tr></thead><tbody>'+visible.map(r=>'<tr><td>'+esc(r.series)+'</td><td>'+r.season+'</td><td>'+r.episode+'</td><td>'+esc(r.title||'—')+'</td><td><span class="pill '+r.state+'">'+(r.state==='missing'?'חסר':'קיים')+'</span></td></tr>').join('')+'</tbody></table>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('compareBtn').onclick=async()=>{const file=$('manifest').files[0];if(!file){setStatus('צריך לבחור קובץ JSON תחילה.','var(--red)');return}
+try{$('compareBtn').disabled=true;setStatus('טוען קובץ וקטלוג…');const data=JSON.parse(await file.text());const source=Array.isArray(data)?data:data.anime;if(!Array.isArray(source))throw Error('ב־JSON חייב להיות שדה anime שמכיל מערך סדרות.');
+const response=await fetch(CATALOG_URL,{cache:'no-store'});if(!response.ok)throw Error('לא הצלחתי לטעון את הקטלוג מ־GitHub ('+response.status+').');const catalog=await response.json();const existing=new Map((catalog.anime||[]).map(a=>[norm(a.title),new Set((a.episodes||[]).map(episodeKey))]));
+rows=[];let totalSeries=0;for(const a of source){if(!a||!a.title||!Array.isArray(a.episodes))continue;totalSeries++;const keys=existing.get(norm(a.title))||new Set();for(const ep of a.episodes){const num=Number(ep.episode);if(!Number.isInteger(num)||num<1)continue;const item={series:a.title,season:Number(ep.season)||1,episode:num,title:ep.title||'',state:keys.has(episodeKey(ep))?'present':'missing'};rows.push(item)}}
+if(!totalSeries)throw Error('לא נמצאו סדרות תקינות. כל סדרה צריכה title ו־episodes.');
+$('seriesN').textContent=totalSeries;$('episodeN').textContent=rows.length;$('missingN').textContent=rows.filter(r=>r.state==='missing').length;$('date').textContent=new Date().toLocaleString('he-IL');$('summary').textContent='נמצאו '+rows.filter(r=>r.state==='present').length+' פרקים שכבר קיימים ו־'+rows.filter(r=>r.state==='missing').length+' פרקים שאינם בקטלוג.';render();$('exportBtn').disabled=!rows.length;setStatus('ההשוואה הושלמה בהצלחה. לא הועלו קבצים.','var(--green)');
+}catch(e){setStatus(e.message||'שגיאה בקריאת הקובץ.','var(--red)')}finally{$('compareBtn').disabled=false}};
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;render()});
+$('exportBtn').onclick=()=>{const lines=[['Series','Season','Episode','Title','Status'],...rows.map(r=>[r.series,r.season,r.episode,r.title,r.state])];const csv='\uFEFF'+lines.map(line=>line.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='streamplayer-catalog-report.csv';a.click();URL.revokeObjectURL(url)};
+$('resetBtn').onclick=()=>{$('manifest').value='';rows=[];filter='all';$('seriesN').textContent=$('episodeN').textContent=$('missingN').textContent='—';$('date').textContent='טרם בוצעה השוואה';$('summary').textContent='לא נטענו תוצאות.';$('results').className='empty';$('results').textContent='בחר קובץ JSON ולחץ על „השווה מול הקטלוג”.';$('exportBtn').disabled=true;setStatus('מוכן. הקטלוג ייטען מ־GitHub בזמן ההשוואה.')};
+</script></body></html>
