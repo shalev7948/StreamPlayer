@@ -1,100 +1,46 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08090d">
-<title>StreamPlayer · ספריית אנימה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d14"><title>StreamPlayer · ספריית האנימה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#08090d;--panel:#11141e;--line:#ffffff17;--muted:#9298aa;--text:#f5f6fa;--accent:#b9c6ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#252d49,transparent 55%),var(--bg);color:var(--text);font-family:Heebo,system-ui,sans-serif}
-.shell{width:min(100% - 32px,1180px);margin:auto;padding:30px 0 64px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:44px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;text-decoration:none;color:inherit}
-.mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#dce3ff,#7589df);display:grid;place-items:center;color:#101426;box-shadow:0 5px 24px #8497ff40}
-nav{display:flex;gap:18px;align-items:center}nav a{color:#cbd5ff;text-decoration:none;font-size:13px}
-.hero{padding:0 0 26px} .eyebrow{color:#aebeff;font-size:12px;letter-spacing:2px;font-weight:700}
-h1{font-size:clamp(32px,6vw,54px);line-height:1.1;letter-spacing:-1.3px;margin:12px 0}
-.sub{color:var(--muted);font-size:15px;margin:0;line-height:1.7}
-.toolbar{display:flex;gap:12px;margin:26px 0 22px;align-items:center}
-input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:13px;background:#ffffff08;color:white;padding:0 15px;font:inherit;outline:none}
-input:focus{border-color:#aebeff88}
-.count{font-size:12px;color:var(--muted);white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}
-.card{background:linear-gradient(145deg,#ffffff11,#ffffff05);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 18px 50px #0004;min-width:0}
-.poster{width:100%;aspect-ratio:16/10;object-fit:cover;background:#171b29;display:block}
-.poster-fallback{width:100%;aspect-ratio:16/10;display:grid;place-items:center;background:linear-gradient(135deg,#1d2540,#11141e);color:#b9c6ff;font-size:36px}
-.body{padding:15px}.title{font-size:18px;font-weight:800;margin:0 0 5px}.desc{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 13px;min-height:38px}
-.meta{font-size:11px;color:#aebeff;margin-bottom:12px}
-.episodes{display:grid;gap:7px}.episode{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ffffff12;padding-top:9px}
-.episode span{font-size:12px;color:#d8dbea}
-.play{border:0;border-radius:9px;padding:7px 11px;background:#dce3ff;color:#14182a;font:700 12px Heebo;cursor:pointer;text-decoration:none;white-space:nowrap}
-.empty{padding:42px 20px;text-align:center;border:1px dashed #ffffff25;border-radius:18px;background:#ffffff05;color:var(--muted);line-height:1.8}
-.empty strong{display:block;color:#eef0fa;font-size:18px;margin-bottom:6px}
-.notice{font-size:11px;color:#747c90;line-height:1.7;margin-top:28px}
-footer{margin-top:45px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#73798a;font-size:11px}
-@media(max-width:600px){.shell{width:min(100% - 20px,1180px);padding-top:20px}header{margin-bottom:30px}nav{gap:10px}nav a{font-size:11px}.toolbar{align-items:stretch;flex-direction:column}.count{white-space:normal}.grid{grid-template-columns:1fr 1fr;gap:10px}.body{padding:11px}.title{font-size:15px}.desc{font-size:11px;min-height:0}.episode span{font-size:10px}.play{font-size:10px;padding:6px 8px}}
+:root{color-scheme:dark;--bg:#090b12;--panel:#121622;--line:#ffffff15;--muted:#929bad;--text:#f4f6fc;--accent:#aebeff;--accent2:#dce3ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#283354 0,transparent 52%),var(--bg);color:var(--text);font-family:Heebo,system-ui,sans-serif}
+.shell{width:min(100% - 36px,1200px);margin:auto;padding:26px 0 60px}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;margin-bottom:55px}
+.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;color:inherit;text-decoration:none}.mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#e4e9ff,#8094e9);display:grid;place-items:center;color:#11172a;box-shadow:0 8px 28px #91a4ff40}
+nav{display:flex;gap:8px}nav a{color:#c8d1ee;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:13px}nav a:hover{background:#ffffff0c}
+.hero{position:relative;padding:0 0 30px}.eyebrow{font-size:11px;letter-spacing:2.4px;color:#b9c7ff;font-weight:700}
+h1{font-size:clamp(36px,6vw,62px);letter-spacing:-1.8px;line-height:1.1;margin:13px 0 12px}.sub{font-size:15px;color:var(--muted);margin:0;line-height:1.8}
+.toolbar{display:flex;align-items:center;gap:14px;margin:25px 0 20px}input{height:50px;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;background:#ffffff08;color:white;padding:0 16px;font:inherit;outline:none}input:focus{border-color:#aebeff88;box-shadow:0 0 0 3px #aebeff12}.count{font-size:12px;color:var(--muted);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:linear-gradient(150deg,#ffffff10,#ffffff05);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 48px #0004;min-width:0;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#b8c7ff42}
+.poster{width:100%;aspect-ratio:16/10;object-fit:cover;background:#1a2031;display:block}.poster-fallback{width:100%;aspect-ratio:16/10;display:grid;place-items:center;background:linear-gradient(135deg,#252f50,#111622);color:#c3ceff;font-size:38px}
+.body{padding:16px}.title{font-size:18px;font-weight:800;margin:0 0 5px}.desc{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 13px;min-height:36px}.meta{font-size:11px;color:#b8c7ff;margin-bottom:13px}
+.card-actions{display:flex;gap:8px;margin:0 0 13px}.action{border:1px solid #ffffff1b;border-radius:10px;padding:8px 11px;background:#ffffff0a;color:#e9edff;font:600 12px Heebo;text-decoration:none;cursor:pointer}.action.primary{background:var(--accent2);color:#151a2b;border-color:transparent}.action:hover{filter:brightness(1.08)}
+.episodes{display:grid;gap:8px}.episode{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ffffff12;padding-top:9px}.episode span{font-size:12px;color:#d8dbea}.episode .action{white-space:nowrap;padding:6px 10px}
+.empty{padding:42px 20px;text-align:center;border:1px dashed #ffffff25;border-radius:18px;background:#ffffff05;color:var(--muted);line-height:1.8}.empty strong{display:block;color:#eef0fa;font-size:18px;margin-bottom:6px}
+.notice{font-size:11px;color:#747e94;line-height:1.8;margin-top:28px}footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#737d92;font-size:11px}
+@media(max-width:620px){.shell{width:min(100% - 22px,1200px);padding-top:17px}header{margin-bottom:38px}nav a{font-size:11px;padding:8px 10px}.toolbar{align-items:stretch;flex-direction:column;gap:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.body{padding:11px}.title{font-size:15px}.desc{font-size:11px;min-height:0}.episode span{font-size:10px}.episode .action{font-size:10px;padding:6px 7px}.card-actions{flex-wrap:wrap}.card-actions .action{font-size:10px}}
 @media(max-width:390px){.grid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<main class="shell">
-<header>
-<a class="brand" href="./catalog.html"><span class="mark">▶</span><span>StreamPlayer</span></a>
-<nav><a href="./">נגן</a><a href="./admin.html">ניהול</a></nav>
-</header>
-<section class="hero">
-<div class="eyebrow">YOUR ANIME LIBRARY</div>
-<h1>ספריית האנימה</h1>
-<p class="sub">כל הסדרות והפרקים שלך, במקום אחד.</p>
-</section>
-<div class="toolbar">
-<input id="search" type="search" placeholder="חפש סדרה..." autocomplete="off">
-<span class="count" id="count">טוען את הספרייה…</span>
-</div>
-<section id="catalog" class="grid" aria-live="polite">
-<div class="empty"><strong>טוען…</strong>מתחבר לקטלוג StreamPlayer.</div>
-</section>
-<p class="notice">הפרקים נטענים מקטלוג StreamPlayer. זמינות הצפייה תלויה בקובץ, בדפדפן ובשרת שמארח אותו.</p>
-<footer><span>StreamPlayer</span><span>ספריית צפייה אישית</span></footer>
+</style></head>
+<body><main class="shell">
+<header><a class="brand" href="./catalog.html"><span class="mark">▶</span><span>StreamPlayer</span></a><nav><a href="./">נגן</a><a href="./stremio.html">Stremio</a><a href="./admin.html">ניהול</a></nav></header>
+<section class="hero"><div class="eyebrow">YOUR ANIME LIBRARY</div><h1>האנימה שלך.<br>במקום אחד.</h1><p class="sub">כל הסדרות והפרקים שלך, עם צפייה והורדה נוחות.</p></section>
+<div class="toolbar"><input id="search" type="search" placeholder="חפש סדרה לפי שם..." autocomplete="off"><span class="count" id="count">טוען את הספרייה…</span></div>
+<section id="catalog" class="grid" aria-live="polite"><div class="empty"><strong>טוען את הספרייה</strong>רק רגע, אנחנו מביאים את הסדרות שלך.</div></section>
+<p class="notice">הקבצים מאוחסנים בקישורים ציבוריים. הורדה או צפייה זמינות בהתאם להרשאות ולתנאי השירות של מקור הקובץ.</p>
+<footer><span>© StreamPlayer</span><span>ספריית צפייה אישית</span></footer>
 </main>
 <script>
 const CATALOG_URL='https://raw.githubusercontent.com/shalev7948/StreamPlayer/main/data/catalog.json';
-const box=document.getElementById('catalog'),search=document.getElementById('search'),count=document.getElementById('count');
-let series=[];
-function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
-function playerUrl(url){return './?src='+encodeURIComponent(url)}
-function render(){
- const q=search.value.trim().toLocaleLowerCase();
- const list=series.filter(a=>(a.title||'').toLocaleLowerCase().includes(q)||(a.description||'').toLocaleLowerCase().includes(q));
- count.textContent=list.length+' סדרות';
- box.replaceChildren();
- if(!list.length){const empty=el('div','empty');empty.style.gridColumn='1/-1';empty.append(el('strong','',series.length?'לא נמצאו תוצאות':'הספרייה עדיין ריקה'),series.length?'נסה לחפש בשם אחר.':'כשתוסיף סדרות בממשק הניהול, הן יופיעו כאן אוטומטית.');box.append(empty);return}
- for(const a of list){
-  const card=el('article','card');
-  if(a.poster){const img=el('img','poster');img.src=a.poster;img.alt='פוסטר '+(a.title||'');img.loading='lazy';img.onerror=()=>{const f=el('div','poster-fallback','▶');img.replaceWith(f)};card.append(img)}
-  else card.append(el('div','poster-fallback','▶'));
-  const body=el('div','body');body.append(el('h2','title',a.title||'ללא שם'),el('p','desc',a.description||''));
-  const eps=Array.isArray(a.episodes)?a.episodes:[];
-  const seasons=[...new Set(eps.map(e=>Number(e.season)||1))];
-  body.append(el('div','meta',eps.length+' פרקים · '+seasons.length+' עונות'));
-  const epList=el('div','episodes');
-  eps.sort((x,y)=>(Number(x.season)||1)-(Number(y.season)||1)||(Number(x.episode)||0)-(Number(y.episode)||0)).forEach(e=>{
-   if(!e.url)return;
-   const row=el('div','episode');row.append(el('span','',('עונה '+(e.season||1)+' · פרק '+(e.episode||'?'))));
-   const link=el('a','play','צפייה');link.href=playerUrl(e.url);row.append(link);epList.append(row);
-  });
-  if(!eps.length)epList.append(el('p','desc','עדיין לא הועלו פרקים לסדרה הזאת.'));
-  body.append(epList);card.append(body);box.append(card);
- }
-}
-search.addEventListener('input',render);
-fetch(CATALOG_URL+'?t='+Date.now()).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()}).then(data=>{
- series=(Array.isArray(data.anime)?data.anime:[]).filter(a=>a&&typeof a.id==='string'&&a.id.trim()&&a.title);
- render();
-}).catch(()=>{count.textContent='לא ניתן לטעון';box.innerHTML='<div class="empty" style="grid-column:1/-1"><strong>לא הצלחנו לטעון את הספרייה</strong>נסה לרענן את העמוד בעוד רגע.</div>'});
-</script>
-</body>
-</html>
+const box=document.getElementById('catalog'),search=document.getElementById('search'),count=document.getElementById('count');let series=[];
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const playerUrl=url=>'./?src='+encodeURIComponent(url);
+function downloadFile(url,name){const a=document.createElement('a');a.href=url;a.download=name||'StreamPlayer-video';a.rel='noopener';a.target='_blank';document.body.append(a);a.click();a.remove()}
+async function downloadSeries(anime,button){const eps=(anime.episodes||[]).filter(e=>e.url);if(!eps.length)return;button.disabled=true;const old=button.textContent;for(let i=0;i<eps.length;i++){button.textContent='מוריד '+(i+1)+'/'+eps.length;downloadFile(eps[i].url,(anime.title||'series')+' - S'+(eps[i].season||1)+'E'+(eps[i].episode||1));await new Promise(r=>setTimeout(r,900))}button.textContent='נשלחו להורדה';setTimeout(()=>{button.disabled=false;button.textContent=old},2200)}
+function render(){const q=search.value.trim().toLocaleLowerCase();const list=series.filter(a=>(a.title||'').toLocaleLowerCase().includes(q)||(a.description||'').toLocaleLowerCase().includes(q));count.textContent=list.length+' סדרות';box.replaceChildren();if(!list.length){const e=el('div','empty');e.style.gridColumn='1/-1';e.append(el('strong','',series.length?'לא נמצאו תוצאות':'הספרייה עדיין ריקה'),series.length?'נסה לחפש בשם אחר.':'כשתוסיף סדרות באזור הניהול, הן יופיעו כאן.');box.append(e);return}
+for(const anime of list){const card=el('article','card');if(anime.poster){const img=el('img','poster');img.src=anime.poster;img.alt='פוסטר '+anime.title;img.loading='lazy';img.onerror=()=>img.replaceWith(el('div','poster-fallback','▶'));card.append(img)}else card.append(el('div','poster-fallback','▶'));const body=el('div','body');body.append(el('h2','title',anime.title||'ללא שם'),el('p','desc',anime.description||''));const eps=(Array.isArray(anime.episodes)?anime.episodes:[]).filter(e=>e.url).sort((a,b)=>(Number(a.season)||1)-(Number(b.season)||1)||(Number(a.episode)||0)-(Number(b.episode)||0));const seasons=new Set(eps.map(e=>Number(e.season)||1));body.append(el('div','meta',eps.length+' פרקים · '+seasons.size+' עונות'));const actions=el('div','card-actions');const first=eps[0];if(first){const play=el('a','action primary','המשך צפייה');play.href=playerUrl(first.url);actions.append(play);const dl=el('button','action','הורד סדרה');dl.type='button';dl.onclick=()=>downloadSeries(anime,dl);actions.append(dl)}body.append(actions);const listBox=el('div','episodes');eps.forEach(ep=>{const row=el('div','episode');row.append(el('span','',('עונה '+(ep.season||1)+' · פרק '+(ep.episode||'?'))));const controls=el('div','card-actions');controls.style.margin='0';const play=el('a','action primary','צפייה');play.href=playerUrl(ep.url);const dl=el('a','action','הורדה');dl.href=ep.url;dl.target='_blank';dl.rel='noopener';dl.download=ep.fileName||('episode-'+ep.episode);controls.append(play,dl);row.append(controls);listBox.append(row)});if(!eps.length)listBox.append(el('p','desc','עדיין לא הועלו פרקים לסדרה הזאת.'));body.append(listBox);card.append(body);box.append(card)}}
+search.addEventListener('input',render);fetch(CATALOG_URL+'?t='+Date.now()).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()}).then(data=>{series=Array.isArray(data.anime)?data.anime.filter(a=>a&&a.title):[];render()}).catch(()=>{count.textContent='לא ניתן לטעון';box.innerHTML='<div class="empty" style="grid-column:1/-1"><strong>לא הצלחנו לטעון את הספרייה</strong>נסה לרענן את העמוד בעוד רגע.</div>'});
+</script></body></html>
