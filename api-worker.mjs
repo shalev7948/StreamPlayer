@@ -123,7 +123,7 @@ async function handle(request) {
     if (request.method === "POST" && parts.length === 2 && parts[1] === "anime") {
       const body = await request.json();
       const title = String(body.title || "").trim();
-      const id = slug(body.id || body.slug || title);
+      const id = slug(body.id || body.slug || title) || ("anime-" + crypto.randomUUID().slice(0, 8));
       if (!title || !id) return fail("title and id are required");
       if (catalog.anime.some(item => item.id === id)) return fail("Anime id already exists", 409);
       const anime = { id, title, poster: String(body.poster || ""), description: String(body.description || ""), episodes: [] };
