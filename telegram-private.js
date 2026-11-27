@@ -1,0 +1,142 @@
+import { TelegramClient, Api } from "https://esm.sh/teleproto@1.234.0?bundle";
+import { StringSession } from "https://esm.sh/teleproto@1.234.0/sessions?bundle";
+
+const SESSION_KEY = "streamplayer-telegram-session-v1";
+let client = null;
+let credentials = null;
+let pendingPhone = "";
+let pendingHash = "";
+
+const clean = value => String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+const episodePattern = /(?:s(\d{1,2})\s*e(\d{1,3})|עונה\s*(\d{1,2})\s*פרק\s*(\d{1,3})|פרק\s*(\d{1,3})|episode\s*(\d{1,3})|ep\.?\s*(\d{1,3}))/i;
+function episodeFrom(text) {
+  const m = String(text || "").match(episodePattern);
+  if (!m) return null;
+  return { season: Number(m[1] || m[3] || 1), episode: Number(m[2] || m[4] || m[5] || m[6] || m[7]) };
+}
+function parseChannelLink(value) {
+  const raw = String(value || "").trim();
+  try {
+    const url = new URL(raw.startsWith("@") ? "https://t.me/" + raw.slice(1) : raw);
+    if (!["t.me", "www.t.me"].includes(url.hostname)) return null;
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (parts[0] === "s") parts.shift();
+    if (!parts.length) return null;
+    if (parts[0] === "joinchat" && parts[1]) return { kind: "invite", hash: parts[1] };
+    if (parts[0].startsWith("+")) return { kind: "invite", hash: parts[0].slice(1) };
+    return { kind: "public", username: parts[0].replace(/[^a-zA-Z0-9_]/g, "") };
+  } catch { return null; }
+}
+async function resolveChannel(link) {
+  const parsed = parseChannelLink(link);
+  if (!parsed) throw new Error("קישור Telegram לא תקין.");
+  if (parsed.kind === "public") return client.getEntity(parsed.username);
+  const invite = await client.invoke(new Api.messages.CheckChatInvite({ hash: parsed.hash }));
+  const kind = String(invite.className || invite._ || "");
+  if (!/ChatInviteAlready/i.test(kind) || !invite.chat) {
+    throw new Error("הערוץ הפרטי קיים, אבל החשבון המחובר עדיין לא חבר בו. הצטרף אליו באפליקציית Telegram ואז נסה שוב.");
+  }
+  return invite.chat;
+}
+function messageUrl(entity, message) {
+  const username = entity.username;
+  return username ? "https://t.me/" + username + "/" + message.id : "https://t.me/c/" + String(entity.id).replace(/^-100/, "") + "/" + message.id;
+}
+async function readChannel(link, limit) {
+  const entity = await resolveChannel(link);
+  const messages = await client.getMessages(entity, { limit });
+  const title = clean(entity.title || entity.username || "ערוץ Telegram");
+  const username = entity.username || "";
+  const normalized = messages.filter(m => m && Number(m.id) > 0).map(m => {
+    const text = clean(m.message || m.text || "");
+    return { id: Number(m.id), text, url: messageUrl(entity, m), hasMedia: Boolean(m.media), mediaType: m.media?.className || "" };
+  });
+  const episodes = [];
+  const unresolved = [];
+  for (const m of normalized) {
+    const ep = episodeFrom(m.text);
+    const item = { title: m.text.slice(0, 180), messageUrl: m.url, hasMedia: m.hasMedia, mediaType: m.mediaType, mediaLinks: [] };
+    if (ep && ep.episode > 0) episodes.push({ ...ep, ...item });
+    else unresolved.push(item);
+  }
+  return { title, username, messages: normalized, episodes, unresolved };
+}
+async function scan(channel, limit) {
+  if (!client || !(await client.checkAuthorization())) throw new Error("צריך להתחבר קודם לחשבון Telegram.");
+  const root = await readChannel(channel, limit);
+  const found = new Map();
+  const linkPattern = /(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:([A-Za-z0-9_]{5,})(?:\/\d+)?|\+([A-Za-z0-9_-]{8,})|joinchat\/([A-Za-z0-9_-]{8,}))/g;
+  for (const m of root.messages) {
+    let match;
+    while ((match = linkPattern.exec(m.text)) !== null) {
+      const descriptor = match[2] || match[3] ? "https://t.me/+" + (match[2] || match[3]) : "https://t.me/" + match[1];
+      if (descriptor !== channel && !found.has(descriptor)) found.set(descriptor, true);
+    }
+  }
+  const channels = [];
+  for (const link of [...found.keys()].slice(0, 50)) {
+    try { channels.push(await readChannel(link, limit)); }
+    catch (error) { channels.push({ title: link, username: "", error: error.message, messages: [], episodes: [], unresolved: [] }); }
+  }
+  return {
+    ok: true,
+    source: { title: root.title, username: root.username },
+    scannedAt: new Date().toISOString(),
+    mainMessages: root.messages.length,
+    linkedChannels: channels.length,
+    channels,
+    notes: ["הסריקה בוצעה דרך חשבון Telegram המחובר בדפדפן.", "ערוצים פרטיים נסרקים רק אם החשבון כבר חבר בהם; הסורק לא מצטרף לערוצים ולא עוקף הרשאות.", "זוהתה נוכחות של מדיה בהודעות, אך הורדת קובצי המדיה והעלאתם לקטלוג עדיין אינן חלק משלב זה."]
+  };
+}
+
+window.StreamPlayerTelegram = {
+  async sendCode({ apiId, apiHash, phone }) {
+    const id = Number(apiId);
+    if (!Number.isSafeInteger(id) || id <= 0 || !apiHash || !/^\+?[0-9]{7,15}$/.test(phone.replace(/[\s()-]/g, ""))) {
+      throw new Error("בדוק את API ID, API Hash ומספר הטלפון.");
+    }
+    credentials = { apiId: id, apiHash };
+    pendingPhone = phone.replace(/[\s()-]/g, "");
+    client = new TelegramClient(new StringSession(""), id, apiHash, { connectionRetries: 5 });
+    await client.connect();
+    const result = await client.sendCode(credentials, pendingPhone);
+    pendingHash = result.phoneCodeHash;
+    return { isCodeViaApp: result.isCodeViaApp };
+  },
+  async verify({ code, password }) {
+    if (!client || !credentials || !pendingHash) throw new Error("צריך לבקש קוד אימות קודם.");
+    try {
+      await client.invoke(new Api.auth.SignIn({ phoneNumber: pendingPhone, phoneCodeHash: pendingHash, phoneCode: String(code).trim() }));
+    } catch (error) {
+      const message = String(error.errorMessage || error.message || "");
+      if (/SESSION_PASSWORD_NEEDED/i.test(message)) {
+        if (!password) return { needsPassword: true };
+        await client.signInWithPassword(credentials, { password });
+      } else {
+        throw new Error(/PHONE_CODE_INVALID|PHONE_CODE_EXPIRED/i.test(message) ? "קוד האימות שגוי או שפג תוקפו." : message);
+      }
+    }
+    if (!(await client.checkAuthorization())) throw new Error("Telegram לא אישר את ההתחברות.");
+    localStorage.setItem(SESSION_KEY, client.session.save());
+    pendingHash = "";
+    return { ok: true };
+  },
+  async restore({ apiId, apiHash }) {
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (!saved) return { connected: false };
+    const id = Number(apiId);
+    if (!id || !apiHash) throw new Error("יש להזין שוב API ID ו-API Hash כדי לשחזר חיבור שמור.");
+    credentials = { apiId: id, apiHash };
+    client = new TelegramClient(new StringSession(saved), id, apiHash, { connectionRetries: 5 });
+    await client.connect();
+    const connected = await client.checkAuthorization();
+    if (!connected) { localStorage.removeItem(SESSION_KEY); client = null; }
+    return { connected };
+  },
+  async scan({ channel, limit }) { return scan(channel, limit); },
+  logout() {
+    localStorage.removeItem(SESSION_KEY);
+    if (client) client.disconnect().catch(() => {});
+    client = null; credentials = null; pendingHash = ""; pendingPhone = "";
+  }
+};
