@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: StreamPlayer Bot API
-  version: 2.0.0
-  description: REST API for anime catalog management and direct-to-R2 multipart episode uploads from bots, scripts, and AI agents.
+  version: 3.0.0
+  description: REST API for bots, scripts and AI agents. Video bytes upload directly to GitHub Releases; the API never proxies them.
 servers:
   - url: https://YOUR-WORKER.workers.dev
 security:
@@ -14,22 +14,22 @@ paths:
       summary: Health check
       responses:
         "200":
-          description: API is running
+          description: API status and storage provider
   /v1/anime:
     get:
-      summary: List all anime series
+      summary: List anime
       responses:
         "200":
-          description: Anime catalog
+          description: Catalog
     post:
-      summary: Create an anime series
+      summary: Create anime series
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [id, title]
+              required: [title]
               properties:
                 id: { type: string, example: naruto }
                 title: { type: string, example: Naruto }
@@ -37,7 +37,7 @@ paths:
                 description: { type: string }
       responses:
         "201":
-          description: Series created
+          description: Created
   /v1/anime/{id}/episodes:
     parameters:
       - in: path
@@ -61,9 +61,9 @@ paths:
                 fileName: { type: string }
       responses:
         "201":
-          description: Episode registered
+          description: Registered
     delete:
-      summary: Delete an episode and its R2 object, if any
+      summary: Delete an episode and its GitHub Release asset, if owned by this API
       parameters:
         - in: query
           name: season
@@ -74,10 +74,10 @@ paths:
           schema: { type: integer }
       responses:
         "200":
-          description: Episode deleted
+          description: Deleted
   /v1/anime/{id}/uploads:
     post:
-      summary: Start multipart upload and get signed R2 part URLs
+      summary: Prepare direct upload to GitHub Releases
       parameters:
         - in: path
           name: id
@@ -99,86 +99,68 @@ paths:
                 title: { type: string }
       responses:
         "201":
-          description: Multipart upload initialized with part URLs
+          description: Returns uploadUrl, uploadName and releaseId. Client POSTs raw file bytes to uploadUrl with the same GitHub token.
   /v1/anime/{id}/uploads/complete:
     post:
-      summary: Complete multipart upload and add episode to catalog
+      summary: Verify GitHub asset and add it to the catalog
       parameters:
         - in: path
           name: id
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [key, uploadId, parts, episode]
+              required: [releaseId, uploadName, fileSize, episode]
               properties:
-                key: { type: string }
-                uploadId: { type: string }
+                releaseId: { type: integer }
+                uploadName: { type: string }
+                fileSize: { type: integer }
+                fileName: { type: string }
                 season: { type: integer, default: 1 }
                 episode: { type: integer }
                 title: { type: string }
-                fileName: { type: string }
-                parts:
-                  type: array
-                  items:
-                    type: object
-                    required: [partNumber, etag]
-                    properties:
-                      partNumber: { type: integer }
-                      etag: { type: string }
       responses:
         "201":
-          description: Upload completed and episode added
+          description: Asset verified and episode registered
   /v1/anime/{id}/uploads/abort:
     post:
-      summary: Abort an incomplete multipart upload
+      summary: Delete an uploaded asset that was not registered
       parameters:
         - in: path
           name: id
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [key, uploadId]
+              required: [releaseId, uploadName]
               properties:
-                key: { type: string }
-                uploadId: { type: string }
+                releaseId: { type: integer }
+                uploadName: { type: string }
       responses:
         "200":
-          description: Upload aborted
+          description: Aborted
   /v1/anime/{id}:
     delete:
-      summary: Delete a series and its R2 episode objects
+      summary: Delete series and associated GitHub Release assets
       parameters:
         - in: path
           name: id
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       responses:
         "200":
-          description: Series deleted
-  /media/{key}:
-    get:
-      security: []
-      summary: Stream uploaded video with HTTP byte-range support
-      parameters:
-        - in: path
-          name: key
-          required: true
-          schema: { type: string }
-      responses:
-        "200":
-          description: Video content
-        "206":
-          description: Partial video content
+          description: Deleted
 components:
   securitySchemes:
     BearerAuth:
