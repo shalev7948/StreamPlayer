@@ -1,3 +1,3 @@
 name = "streamplayer-api"
-main = "api-worker.js"
+main = "api-worker.mjs"
 compatibility_date = "2026-11-27"
