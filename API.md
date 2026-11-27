@@ -20,7 +20,7 @@ The token is the API key. Never publish it in website JavaScript, source control
   - Upload a file: raw video as request body, with `X-File-Name`, `X-Season`, `X-Episode`, and optional `X-Episode-Title` headers.
   - Worker upload limit: 90 MiB. Larger files use the StreamPlayer desktop uploader, which sends directly to GitHub Releases.
 - `DELETE /v1/anime/{id}` — remove a series from the catalog (stored video assets are not deleted).
-- `DELETE /v1/anime/{id}/episodes/{season}?episode={number}` — remove an episode from the catalog (stored video asset is not deleted).
+- `DELETE /v1/anime/{id}/episodes?season={season}&episode={number}` — remove an episode from the catalog (stored video asset is not deleted).
 
 Successful responses contain `ok: true`; errors contain `ok: false` and `error`.
 
