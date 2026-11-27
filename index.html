@@ -153,9 +153,7 @@
       uploadStatus.textContent = 'טוען את רשימת הפרקים…';
       assetsBox.style.display = 'none';
       try{
-        const response = await fetch(API_ROOT + '/releases/tags/streamplayer-videos', {
-          headers: {'Accept':'application/vnd.github+json'}
-        });
+        const response = await fetch(API_ROOT + '/releases/tags/streamplayer-videos');
         const data = await response.json().catch(()=>({}));
         if(!response.ok) throw new Error(data.message || 'לא הצלחתי לקרוא את רשימת הקבצים מ־GitHub.');
         const assets = (data.assets || []).filter(asset => asset.state === 'uploaded');
