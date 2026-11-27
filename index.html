@@ -151,6 +151,14 @@
     document.getElementById('load').addEventListener('click',loadSource);
     input.addEventListener('keydown',e=>{if(e.key==='Enter')loadSource()});
 
+    // Allow the website to open a specific episode through a shareable StreamPlayer URL.
+    // The original embed remains inside its iframe, so its own ad flow is preserved.
+    const sharedSource = new URLSearchParams(window.location.search).get('src');
+    if(sharedSource){
+      input.value = sharedSource;
+      loadSource();
+    }
+
     const tokenInput = document.getElementById('githubToken');
     const fileInput = document.getElementById('videoFile');
     const uploadButton = document.getElementById('uploadButton');
