@@ -122,6 +122,7 @@ window.StreamPlayerTelegram = {
     return { ok: true };
   },
   async restore({ apiId, apiHash }) {
+    if (client && await client.checkAuthorization()) return { connected: true };
     const saved = localStorage.getItem(SESSION_KEY);
     if (!saved) return { connected: false };
     const id = Number(apiId);
@@ -136,7 +137,7 @@ window.StreamPlayerTelegram = {
   async scan({ channel, limit }) { return scan(channel, limit); },
   logout() {
     localStorage.removeItem(SESSION_KEY);
-    if (client) client.disconnect().catch(() => {});
+    if (client) client.logOut().catch(() => {});
     client = null; credentials = null; pendingHash = ""; pendingPhone = "";
   }
 };
