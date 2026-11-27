@@ -1,30 +1,38 @@
 # StreamPlayer API
 
-The API is implemented as Vercel serverless functions. It is not live until this repository is deployed to a Vercel project.
+Base URL: `https://YOUR-WORKER.workers.dev`
 
-## Environment variables
-Set these in Vercel → Project → Settings → Environment Variables:
+Authenticate with the GitHub Personal Access Token that has **Contents: Read and write** access to `shalev7948/StreamPlayer`:
 
-- `GITHUB_TOKEN`: GitHub fine-grained token for `shalev7948/StreamPlayer`, with Contents read/write permission.
-- `ADMIN_API_KEY`: a long random secret used by the private management endpoints. Do not put the GitHub token in the browser.
+```http
+Authorization: Bearer YOUR_GITHUB_TOKEN
+```
+
+The token is the API key. Never publish it in website JavaScript, source control, or a shared URL.
 
 ## Endpoints
 
-### Public catalog
-`GET /api/catalog`
+- `GET /v1/health` — health check (no authentication).
+- `GET /v1/anime` — list series.
+- `POST /v1/anime` — create a series. JSON: `{"title":"Naruto","id":"naruto","poster":"https://…","description":"…"}`.
+- `POST /v1/anime/{id}/episodes` — upload or register an episode.
+  - Register an existing HTTPS video: JSON `{"season":1,"episode":1,"title":"Episode 1","url":"https://…","fileName":"episode.mp4"}`.
+  - Upload a file: raw video as request body, with `X-File-Name`, `X-Season`, `X-Episode`, and optional `X-Episode-Title` headers.
+  - Worker upload limit: 90 MiB. Larger files use the StreamPlayer desktop uploader, which sends directly to GitHub Releases.
+- `DELETE /v1/anime/{id}` — remove a series from the catalog (stored video assets are not deleted).
+- `DELETE /v1/anime/{id}/episodes/{season}?episode={number}` — remove an episode from the catalog (stored video asset is not deleted).
 
-Returns the public anime catalog.
+Successful responses contain `ok: true`; errors contain `ok: false` and `error`.
 
-### Private catalog management
-All requests below use `Authorization: Bearer <ADMIN_API_KEY>` and JSON bodies.
+## Example
 
-- `POST /api/catalog` with `{"action":"createAnime","anime":{"id":"naruto","title":"Naruto","poster":"https://...","description":"..."}}`
-- `POST /api/catalog` with `{"action":"updateAnime","id":"naruto","patch":{"title":"Naruto"}}`
-- `POST /api/catalog` with `{"action":"deleteAnime","id":"naruto"}`
-- `POST /api/catalog` with `{"action":"addEpisode","id":"naruto","episode":{"season":1,"episode":1,"title":"Episode 1","url":"https://...","fileName":"episode.mp4"}}`
-- `POST /api/catalog` with `{"action":"deleteEpisode","id":"naruto","season":1,"episode":1}`
+```js
+const API = "https://YOUR-WORKER.workers.dev";
+const headers = { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" };
+const result = await fetch(API + "/v1/anime", {
+  method: "POST", headers,
+  body: JSON.stringify({ title: "Naruto", id: "naruto" })
+}).then(r => r.json());
+```
 
-The episode endpoint registers an uploaded video URL in the catalog. Large video files continue to upload through the StreamPlayer desktop uploader directly to GitHub Releases: serverless functions have request-body limits and should not proxy multi-gigabyte files. The desktop uploader returns the final release URL, which is then registered through `addEpisode`.
-
-## Stremio
-The active static addon remains hosted in the GitHub repository at `/stremio/manifest.json`. The legacy Vercel Stremio route uses the same `sp_` identifiers as the static addon.
+Deploy `api-worker.js` as a Cloudflare Worker. Its workers.dev URL is the API base URL. The API key is the GitHub token supplied per request; no token is hard-coded in the Worker.
