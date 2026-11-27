@@ -1,60 +1,89 @@
-# StreamPlayer API
+# StreamPlayer Bot API
 
-## Cloudflare Worker setup
+This API is designed for bots, scripts, automation and AI agents. It does not require the website or a browser UI. A client needs only an API key and an HTTP client.
 
-Deploy `api-worker.js` as a Cloudflare Worker. In **Settings → Variables and Secrets**, add these two secrets:
+## What it does
 
-- `API_KEY`: a long, random key that clients will send as `Authorization: Bearer <API_KEY>`.
-- `GITHUB_TOKEN`: a GitHub fine-grained Personal Access Token for `shalev7948/StreamPlayer` with **Contents: Read and write** and access to Releases.
+- Create and list anime series.
+- Upload very large video files directly from a bot/script to Cloudflare R2 using multipart uploads.
+- Resume/retry individual parts while the upload is in progress (the client retains the upload ID and completed part ETags).
+- Register an already-hosted HTTPS video URL.
+- Delete episodes and series, including R2 objects uploaded through this API.
+- Serve uploaded videos with HTTP byte-range support for seeking in players.
 
-Do not put either secret in public website JavaScript or commit it to GitHub. The Worker URL shown by Cloudflare is the API base URL. The health check is public.
+The API does not proxy video bytes through the Worker. The Worker creates signed part URLs; the bot sends each file part directly to R2. A 1GB file is split into 32MiB parts by default.
+
+## Required Cloudflare setup
+
+1. Create an R2 bucket named `streamplayer-videos`.
+2. In Cloudflare, create an R2 API token with Object Read & Write access to this bucket. Copy its Access Key ID and Secret Access Key.
+3. Deploy `api-worker.js` as a Worker.
+4. Attach an R2 bucket binding:
+   - Variable name: `VIDEOS`
+   - Bucket: `streamplayer-videos`
+5. Add these Worker secrets/variables:
+   - Secret `API_KEY`: a long random key used by your bots.
+   - Secret `GITHUB_TOKEN`: fine-grained GitHub token for `shalev7948/StreamPlayer` with Contents: Read and write.
+   - Secret `R2_ACCESS_KEY_ID`: R2 S3 Access Key ID.
+   - Secret `R2_SECRET_ACCESS_KEY`: R2 S3 Secret Access Key.
+   - Variable `R2_ACCOUNT_ID`: Cloudflare account ID.
+   - Variable `R2_BUCKET`: `streamplayer-videos`.
+6. Deploy the Worker and use its `workers.dev` URL as the API base URL.
+
+`wrangler.toml` is included as a starting point. Configure secrets with `wrangler secret put NAME`; never commit secret values.
 
 ## Authentication
 
-All endpoints except health require:
+Every endpoint except `GET /v1/health) and media playback requires:
 
 ```http
 Authorization: Bearer YOUR_API_KEY
 ```
 
+Keep the API key in the bot's environment variables or secret manager. Do not put it in public website JavaScript.
+
 ## Endpoints
 
-- `GET /v1/health` — health check (no authentication).
-- `GET /v1/anime` — list all series.
-- `POST /v1/anime` — create a series. JSON:
-  ```json
-  {"title":"Naruto","id":"naruto","poster":"https://example.com/poster.jpg","description":"Description"}
-  ```
-- `POST /v1/anime/{id}/episodes` — add or replace an episode.
-  - Register an existing HTTPS video URL with JSON:
-    ```json
-    {"season":1,"episode":1,"title":"Episode 1","url":"https://example.com/video.mp4","fileName":"episode.mp4"}
-    ```
-  - Upload a video by sending the raw file as the request body, with headers `X-File-Name`, `X-Season`, `X-Episode`, and optional `X-Episode-Title`. The Worker endpoint is limited to 90 MiB. Use the StreamPlayer desktop uploader for larger files.
-- `DELETE /v1/anime/{id}` — remove the series from the catalog. It does not delete video assets from the GitHub Release.
-- `DELETE /v1/anime/{id}/episodes?season=1&episode=1` — remove an episode from the catalog. It does not delete the video asset from the GitHub Release.
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/v1/health` | Public health check |
+| GET | `/v1/anime` | List series |
+| POST | `/v1/anime` | Create series |
+| POST | `/v1/anime/{id}/episodes` | Register an existing HTTPS video URL |
+| POST | `/v1/anime/{id}/uploads` | Start multipart upload; returns signed R2 part URLs |
+| POST | `/v1/anime/{id}/uploads/complete` | Complete upload and add episode to catalog |
+| POST | `/v1/anime/{id}/uploads/abort` | Abort incomplete upload |
+| DELETE | `/v1/anime/{id}/episodes?season=1&episode=1` | Delete episode and its R2 object |
+| DELETE | `/v1/anime/{id}` | Delete series and its R2 episode objects |
 
-Successful responses contain `ok: true`; errors contain `ok: false` and `error`.
+## Upload flow
 
-## Example: create a series
+1. Call `POST /v1/anime/{id}/uploads` with `fileName`, `fileSize`, `contentType`, `season`, and `episode`.
+2. The API returns `uploadId`, `key`, and an array of signed part URLs.
+3. Split the local file into the returned part sizes. PUT each chunk to its matching URL. Save the `ETag` response header for every successful part.
+4. Call `POST /v1/anime/{id}/uploads/complete` with the same `key`, `uploadId`, metadata, and `parts: [{partNumber, etag}]`.
+5. The API completes the R2 multipart object and adds its playback URL to `data/catalog.json`.
 
-```js
-const API = "https://YOUR-WORKER.workers.dev";
-const apiKey = "YOUR_API_KEY";
+Signed URLs expire after one hour. If they expire, request new signed URLs is not yet exposed; restart the upload for now. Keep the upload ID and ETags safe until completion. R2 multipart uploads should be aborted if abandoned.
 
-const response = await fetch(API + "/v1/anime", {
-  method: "POST",
-  headers: {
-    Authorization: "Bearer " + apiKey,
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    title: "Naruto",
-    id: "naruto",
-    description: "A ninja adventure"
-  })
-});
-const result = await response.json();
+## Example request: create a series
+
+```bash
+curl -X POST "$API/v1/anime" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"naruto","title":"Naruto","description":"Ninja anime"}'
 ```
 
-**Important:** the API key is the value you set as the Cloudflare Worker secret `API_KEY`. The GitHub token is stored separately as `GITHUB_TOKEN` and is never sent by API clients.
+## Example clients
+
+- `examples/upload_episode.py` — Python CLI uploader.
+- `examples/upload_episode.mjs` — Node.js uploader.
+
+## Storage and pricing
+
+Cloudflare R2 is separate object storage. It has a limited free monthly allowance, not unlimited free storage. Large libraries may incur storage and operation charges. The API's maximum declared file size is 5TiB; practical limits depend on the R2 plan and account configuration.
+
+## Catalog compatibility
+
+Completed uploads are added to the existing `data/catalog.json` structure under `anime[].episodes[]`, with `url` and `storageKey` fields. The website and Stremio catalog builder can continue using the episode URL field.
