@@ -32,5 +32,10 @@ jobs:
             echo "Bundle is already up to date"
           else
             git commit -m "Build Telegram browser bundle"
+            git pull --rebase origin main
+            npm run build:telegram
+            git add telegram-private.bundle.js
+            if ! git diff --cached --quiet; then
+              git commit -m "Refresh Telegram browser bundle"
+            fi
             git push
-          fi
