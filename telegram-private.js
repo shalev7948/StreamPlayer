@@ -80,16 +80,12 @@ async function scan(channel, limit) {
   if (!client || !(await client.checkAuthorization())) throw new Error("צריך להתחבר קודם לחשבון Telegram.");
   const root = await readChannel(channel, limit, true);
   const found = new Map();
-  const linkPattern = /(?:https?:\\/\\/)?(?:www\\.)?t\\.me\\/(?:s\\/)?(?:([A-Za-z0-9_]{5,})(?:\\/\\d+)?|\\+([A-Za-z0-9_-]{8,})|joinchat\\/([A-Za-z0-9_-]{8,}))/gi;
+  const linkPattern = /(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:[A-Za-z0-9_]{5,}(?:\/\d+)?|\+[A-Za-z0-9_-]{8,}|joinchat\/[A-Za-z0-9_-]{8,})/gi;
   const addLink = raw => {
-    const value = String(raw || "").trim().replace(/[),.!?]+$/, "");
-    const matches = value.match(linkPattern);
-    if (!matches?.length) return;
-    let token = matches[0].replace(/^https?:\\/\\//i, "").replace(/^www\\./i, "");
-    if (!token.startsWith("t.me/")) token = "t.me/" + token;
-    const descriptor = "https://" + token;
-    if (!/^https:\\/\\/t\\.me\\/(?:s\\/)?(?:[A-Za-z0-9_]{5,}(?:\\/\\d+)?|\\+[A-Za-z0-9_-]{8,}|joinchat\\/[A-Za-z0-9_-]{8,})$/i.test(descriptor)) return;
-    if (descriptor !== String(channel).trim().replace(/\\/$/, "")) found.set(descriptor, true);
+    const candidate = String(raw || "").trim().replace(/[),.!?]+$/, "").match(/(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:[A-Za-z0-9_]{5,}(?:\/\d+)?|\+[A-Za-z0-9_-]{8,}|joinchat\/[A-Za-z0-9_-]{8,})/i)?.[0];
+    if (!candidate) return;
+    const descriptor = /^https?:\/\//i.test(candidate) ? candidate : "https://" + candidate.replace(/^www\./i, "");
+    if (descriptor !== String(channel).trim().replace(/\/$/, "")) found.set(descriptor, true);
   };
   for (const m of root.messages) {
     let match;
