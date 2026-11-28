@@ -124,17 +124,23 @@ async function scan(channel, limit) {
     }
   }
   const channels = [];
-  for (const link of [...found.keys()].slice(0, 50)) {
+  for (const link of [...found.keys()]) {
     try { channels.push(await readChannel(link, limit)); }
     catch (error) { channels.push({ title: link, username: "", error: error.message, messages: [], episodes: [], unresolved: [] }); }
   }
+  const allChannels = [root, ...channels];
+  const totalMessages = allChannels.reduce((sum, item) => sum + (item.messages?.length || 0), 0);
+  const mediaMessages = allChannels.reduce((sum, item) => sum + (item.messages || []).filter(message => message.hasMedia).length, 0);
   return {
     ok: true,
     source: { title: root.title, username: root.username },
     scannedAt: new Date().toISOString(),
     mainMessages: root.messages.length,
     linkedChannels: channels.length,
-    channels: [root, ...channels],
+    discoveredLinks: found.size,
+    totalMessages,
+    mediaMessages,
+    channels: allChannels,
     notes: ["הסריקה בוצעה דרך חשבון Telegram המחובר בדפדפן.", "ערוצים פרטיים נסרקים רק אם החשבון כבר חבר בהם; הסורק לא מצטרף לערוצים ולא עוקף הרשאות.", "זוהתה נוכחות של מדיה בהודעות, אך הורדת קובצי המדיה והעלאתם לקטלוג עדיין אינן חלק משלב זה."]
   };
 }
