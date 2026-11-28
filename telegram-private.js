@@ -25,17 +25,17 @@ function episodeFrom(text, hasMedia = false) {
     const episode = i < 2 ? Number(m[2]) : Number(m[1]);
     if (episode > 0 && episode <= 999) return { season, episode };
   }
-  // Filenames such as "Anime.Name.012.1080p" are common; only infer from media posts.
   if (hasMedia) {
-    const m = value.match(/(?:^|[._ -])(?:ep|episode)?[._ -]?(\d{1,3})(?:[._ -](?:480|720|1080|1440|2160)p)?(?:$|[._ -])/i);
-    if (m && Number(m[1]) > 0) return { season: 1, episode: Number(m[1]) };
+    const patterns = [
+      /(?:^|[ ._-])(?:ep|episode)?[ ._-]*(\d{1,3})(?:[ ._-]*(?:480|720|1080|1440|2160)p)?(?:$|[ ._-])/i,
+      /-\s*(\d{1,3})(?:\s*\[[^\]]*\])?\s*(?:\(|\[|$)/i
+    ];
+    for (const pattern of patterns) {
+      const m = value.match(pattern);
+      if (m && Number(m[1]) > 0 && Number(m[1]) <= 999) return { season: 1, episode: Number(m[1]) };
+    }
   }
   return null;
-}
-function mediaFileName(media) {
-  const attrs = media?.document?.attributes || media?.webpage?.document?.attributes || [];
-  const attr = attrs.find(x => /Filename/i.test(String(x.className || x._ || "")));
-  return attr?.fileName || attr?.filename || "";
 }
 function parseChannelLink(value) {
   const raw = String(value || "").trim();
