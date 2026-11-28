@@ -9,11 +9,32 @@ let pendingPhone = "";
 let pendingHash = "";
 
 const clean = value => String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-const episodePattern = /(?:s(\d{1,2})\s*e(\d{1,3})|עונה\s*(\d{1,2})\s*פרק\s*(\d{1,3})|פרק\s*(\d{1,3})|episode\s*(\d{1,3})|ep\.?\s*(\d{1,3}))/i;
-function episodeFrom(text) {
-  const m = String(text || "").match(episodePattern);
-  if (!m) return null;
-  return { season: Number(m[1] || m[3] || 1), episode: Number(m[2] || m[4] || m[5] || m[6] || m[7]) };
+const episodePatterns = [
+  /(?:s|season)\s*(\d{1,2})[ ._-]*e(?:p(?:isode)?)?\s*(\d{1,3})/i,
+  /עונה\s*(\d{1,2})\s*פרק\s*(\d{1,3})/i,
+  /(?:פרק|episode|ep\.?|פרקון)\s*#?\s*(\d{1,3})/i,
+  /(?:^|[ ._\-\[(])#?(\d{1,3})(?=[ ._\-\])]|$)/i
+];
+function episodeFrom(text, hasMedia = false) {
+  const value = String(text || "").replace(/\.(?:mkv|mp4|m4v|avi|mov|webm)$/i, "");
+  for (let i = 0; i < episodePatterns.length; i++) {
+    const m = value.match(episodePatterns[i]);
+    if (!m) continue;
+    const season = i < 2 ? Number(m[1] || 1) : 1;
+    const episode = i < 2 ? Number(m[2]) : Number(m[1]);
+    if (episode > 0 && episode <= 999) return { season, episode };
+  }
+  // Filenames such as "Anime.Name.012.1080p" are common; only infer from media posts.
+  if (hasMedia) {
+    const m = value.match(/(?:^|[._ -])(?:ep|episode)?[._ -]?(\d{1,3})(?:[._ -](?:480|720|1080|1440|2160)p)?(?:$|[._ -])/i);
+    if (m && Number(m[1]) > 0) return { season: 1, episode: Number(m[1]) };
+  }
+  return null;
+}
+function mediaFileName(media) {
+  const attrs = media?.document?.attributes || media?.webpage?.document?.attributes || [];
+  const attr = attrs.find(x => /Filename/i.test(String(x.className || x._ || "")));
+  return attr?.fileName || attr?.filename || "";
 }
 function parseChannelLink(value) {
   const raw = String(value || "").trim();
@@ -63,14 +84,16 @@ async function readChannel(link, limit, allowJoin = false) {
   const title = clean(entity.title || entity.username || "ערוץ Telegram");
   const username = entity.username || "";
   const normalized = messages.filter(m => m && Number(m.id) > 0).map(m => {
-    const text = clean(m.message || m.text || "");
-    return { id: Number(m.id), text, url: messageUrl(entity, m), hasMedia: Boolean(m.media), mediaType: m.media?.className || "" };
+    const fileName = mediaFileName(m.media);
+    const caption = clean(m.message || m.text || "");
+    const text = [caption, fileName].filter(Boolean).join(" ");
+    return { id: Number(m.id), text, caption, fileName, url: messageUrl(entity, m), hasMedia: Boolean(m.media), mediaType: m.media?.className || "" };
   });
   const episodes = [];
   const unresolved = [];
   for (const m of normalized) {
-    const ep = episodeFrom(m.text);
-    const item = { title: m.text.slice(0, 180), messageUrl: m.url, hasMedia: m.hasMedia, mediaType: m.mediaType, mediaLinks: [] };
+    const ep = episodeFrom(m.text, m.hasMedia);
+    const item = { title: (m.caption || m.fileName || m.text).slice(0, 180), fileName: m.fileName, messageUrl: m.url, hasMedia: m.hasMedia, mediaType: m.mediaType, mediaLinks: [] };
     if (ep && ep.episode > 0) episodes.push({ ...ep, ...item });
     else unresolved.push(item);
   }
@@ -110,7 +133,7 @@ async function scan(channel, limit) {
     scannedAt: new Date().toISOString(),
     mainMessages: root.messages.length,
     linkedChannels: channels.length,
-    channels,
+    channels: [root, ...channels],
     notes: ["הסריקה בוצעה דרך חשבון Telegram המחובר בדפדפן.", "ערוצים פרטיים נסרקים רק אם החשבון כבר חבר בהם; הסורק לא מצטרף לערוצים ולא עוקף הרשאות.", "זוהתה נוכחות של מדיה בהודעות, אך הורדת קובצי המדיה והעלאתם לקטלוג עדיין אינן חלק משלב זה."]
   };
 }
