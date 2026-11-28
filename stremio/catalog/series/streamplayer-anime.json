@@ -6,6 +6,306 @@
       "name": "שלומי",
       "poster": "https://cdn.discordapp.com/attachments/1573772412640698529/1575954424550133781/image.png?ex=6b0b296e&is=6b09d7ee&hm=3a1822dc0f98ca19e11d3e4faced48f867b4c0fbade1241b8b0efdf1c09ac9b6&",
       "description": "שלומי שלומי שלומי"
+    },
+    {
+      "id": "sp_telegram-aniplus-epesord",
+      "type": "series",
+      "name": "אנימה פלוס פרקים",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-fiotfc6mclkxnjbk",
+      "type": "series",
+      "name": "https://t.me/+fiotFC6mcLkxNjBk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-jsudjj84rqxmyzm8",
+      "type": "series",
+      "name": "https://t.me/+JsuDJJ84rqxmYzM8",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-vzpqjxvt-smwywrk",
+      "type": "series",
+      "name": "https://t.me/+vzpQJxvT-sMwYWRk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-erph-mkac-m0mdu0",
+      "type": "series",
+      "name": "https://t.me/+ERpH_mKAC_M0MDU0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-roxi9itk-xw2nzc8",
+      "type": "series",
+      "name": "https://t.me/+ROXi9Itk-xw2Nzc8",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-buvdw8i9n5qyogi0",
+      "type": "series",
+      "name": "https://t.me/+BUVDw8I9N5QyOGI0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-rat31nfdaonmmjy0",
+      "type": "series",
+      "name": "https://t.me/+RaT31nfdAoNmMjY0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-x867kvk6zyjmnjzk",
+      "type": "series",
+      "name": "https://t.me/+X867kVK6zYJmNjZk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-y5ndro-svxk2mtzk",
+      "type": "series",
+      "name": "https://t.me/+Y5NdRo-svXk2MTZk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-qegpqwxzpwo3njbk",
+      "type": "series",
+      "name": "https://t.me/+QegPQwxzPWo3NjBk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-d-galfcl1l4zzdy0",
+      "type": "series",
+      "name": "https://t.me/+d_GaLFcl1l4zZDY0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ynt3bcarahvkmgjk",
+      "type": "series",
+      "name": "https://t.me/+YNt3bCARAhVkMGJk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ixigmoj4xylkymu8",
+      "type": "series",
+      "name": "https://t.me/+iXigMOJ4xylkYmU8",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-suvgbcf3trxinwu8",
+      "type": "series",
+      "name": "https://t.me/+SUVgbcf3tRxiNWU8",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-2yrh-xam5si3mti8",
+      "type": "series",
+      "name": "https://t.me/+2yrh_xAm5sI3MTI8",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-upk764isltk4ogu0",
+      "type": "series",
+      "name": "https://t.me/+Upk764Isltk4OGU0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-k1hkwfxn2dwxntbk",
+      "type": "series",
+      "name": "https://t.me/+K1hKWfxn2dwxNTBk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-o3vgrv-m5udmyji0",
+      "type": "series",
+      "name": "https://t.me/+O3vgRV_m5UdmYjI0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-rfzik0putyg0mjdk",
+      "type": "series",
+      "name": "https://t.me/+RFziK0pUtyg0Mjdk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-zlpj-xy34peznjy0",
+      "type": "series",
+      "name": "https://t.me/+zlPJ-xy34pEzNjY0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-tgfnhxtgpyywztq0",
+      "type": "series",
+      "name": "https://t.me/+TGFnhxTGpYYwZTQ0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ro8z3lkwxkpknzk0",
+      "type": "series",
+      "name": "https://t.me/+ro8Z3LkWXkpkNzk0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-6tyy4q4ncpwzzjhk",
+      "type": "series",
+      "name": "https://t.me/+6TYY4q4nCPwzZjhk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-6m1d5uqheyq1nda0",
+      "type": "series",
+      "name": "https://t.me/+6M1D5uQheYQ1NDA0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-bgqcqdlew9a1zje0",
+      "type": "series",
+      "name": "https://t.me/+BgQCQDLEw9A1ZjE0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-bi96raginlgxndvk",
+      "type": "series",
+      "name": "https://t.me/+bI96RAgINlgxNDVk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ps9yvq1r3rw5mti0",
+      "type": "series",
+      "name": "https://t.me/+pS9Yvq1r3rw5MTI0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-a-tiq4ir-0m1mzi0",
+      "type": "series",
+      "name": "https://t.me/+a_TIQ4ir_0M1MzI0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ly4l-3azp-y3nme8",
+      "type": "series",
+      "name": "https://t.me/+Ly4L-3Azp-Y3NmE8",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-1kn1v-vlxwa5ytlk",
+      "type": "series",
+      "name": "https://t.me/+1Kn1V_vlXWA5YTlk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-kuxb-uxbv1nmyzjk",
+      "type": "series",
+      "name": "https://t.me/+kuXB-uxBv1NmYzJk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-gjtdm-gkexjmwe0",
+      "type": "series",
+      "name": "https://t.me/+gjtdm-_gKExjMWE0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ko8a9l3bks1jyze0",
+      "type": "series",
+      "name": "https://t.me/+kO8a9l3BkS1jYzE0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ng-andncvp44nmu0",
+      "type": "series",
+      "name": "https://t.me/+ng_andNCVp44NmU0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-0ppir2ri9krhmzc0",
+      "type": "series",
+      "name": "https://t.me/+0ppir2RI9kRhMzc0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-ocy-qxgbi74zmme0",
+      "type": "series",
+      "name": "https://t.me/+Ocy-qXGbI74zMmE0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-90iw-psyfog0ztdk",
+      "type": "series",
+      "name": "https://t.me/+90iW-PsYfOg0ZTdk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-buvi8mqx4dvhote0",
+      "type": "series",
+      "name": "https://t.me/+BuvI8mqx4dVhOTE0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-qu75y88xacu5zte0",
+      "type": "series",
+      "name": "https://t.me/+qu75y88xaCU5ZTE0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-d-jgsasasyowy2m0",
+      "type": "series",
+      "name": "https://t.me/+d_jgSASASyowY2M0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-fckr6bt6-ybmnwq0",
+      "type": "series",
+      "name": "https://t.me/+FCkR6bT6_YBmNWQ0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-bhyuvagz1lu4ztfk",
+      "type": "series",
+      "name": "https://t.me/+bhyUVAGz1lU4ZTFk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-eo4z3i-maio4ntbk",
+      "type": "series",
+      "name": "https://t.me/+eO4Z3i_mAIo4NTBk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-repduqqmwvkntk0",
+      "type": "series",
+      "name": "https://t.me/+_RepDUqQmwVkNTk0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-mfoqxbn1ielkyte0",
+      "type": "series",
+      "name": "https://t.me/+mfOQXbn1iElkYTE0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-vf0j5-mxxhzhndu8",
+      "type": "series",
+      "name": "https://t.me/+vF0j5_MXXhZhNDU8",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-iel1qb4dxvyxmwzk",
+      "type": "series",
+      "name": "https://t.me/+iEL1qB4dXVYxMWZk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-19swe4wflhjknjc0",
+      "type": "series",
+      "name": "https://t.me/+19swe4WflHJkNjc0",
+      "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-6akre766llg3y2rk",
+      "type": "series",
+      "name": "https://t.me/+6AKre766llg3Y2Rk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
     }
   ]
 }
