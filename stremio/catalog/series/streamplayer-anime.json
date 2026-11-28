@@ -306,6 +306,12 @@
       "type": "series",
       "name": "https://t.me/+6AKre766llg3Y2Rk",
       "description": "נוצר אוטומטית מסריקת Telegram"
+    },
+    {
+      "id": "sp_https-t-me-g57-doojuzljogzk",
+      "type": "series",
+      "name": "https://t.me/+g57_dOojUzljOGZk",
+      "description": "נוצר אוטומטית מסריקת Telegram"
     }
   ]
 }
