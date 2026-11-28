@@ -28,13 +28,14 @@ function parseChannelLink(value) {
     return { kind: "public", username: parts[0].replace(/[^a-zA-Z0-9_]/g, "") };
   } catch { return null; }
 }
-async function resolveChannel(link) {
+async function resolveChannel(link, allowJoin = false) {
   const parsed = parseChannelLink(link);
   if (!parsed) throw new Error("קישור Telegram לא תקין.");
   if (parsed.kind === "public") return client.getEntity(parsed.username);
   const invite = await client.invoke(new Api.messages.CheckChatInvite({ hash: parsed.hash }));
   const kind = String(invite.className || invite._ || "");
   if (/ChatInviteAlready/i.test(kind) && invite.chat) return invite.chat;
+  if (!allowJoin) throw new Error("הערוץ הפרטי המקושר אינו נגיש לחשבון. יש להצטרף אליו ב-Telegram לפני הסריקה.");
   // The user explicitly supplied this root invite link, so joining this root channel is intentional.
   try {
     const joined = await client.invoke(new Api.messages.ImportChatInvite({ hash: parsed.hash }));
@@ -56,8 +57,8 @@ function messageUrl(entity, message) {
   const username = entity.username;
   return username ? "https://t.me/" + username + "/" + message.id : "https://t.me/c/" + String(entity.id).replace(/^-100/, "") + "/" + message.id;
 }
-async function readChannel(link, limit) {
-  const entity = await resolveChannel(link);
+async function readChannel(link, limit, allowJoin = false) {
+  const entity = await resolveChannel(link, allowJoin);
   const messages = await client.getMessages(entity, { limit });
   const title = clean(entity.title || entity.username || "ערוץ Telegram");
   const username = entity.username || "";
@@ -77,14 +78,29 @@ async function readChannel(link, limit) {
 }
 async function scan(channel, limit) {
   if (!client || !(await client.checkAuthorization())) throw new Error("צריך להתחבר קודם לחשבון Telegram.");
-  const root = await readChannel(channel, limit);
+  const root = await readChannel(channel, limit, true);
   const found = new Map();
-  const linkPattern = /(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:([A-Za-z0-9_]{5,})(?:\/\d+)?|\+([A-Za-z0-9_-]{8,})|joinchat\/([A-Za-z0-9_-]{8,}))/g;
+  const linkPattern = /(?:https?:\\/\\/)?(?:www\\.)?t\\.me\\/(?:s\\/)?(?:([A-Za-z0-9_]{5,})(?:\\/\\d+)?|\\+([A-Za-z0-9_-]{8,})|joinchat\\/([A-Za-z0-9_-]{8,}))/gi;
+  const addLink = raw => {
+    const value = String(raw || "").trim().replace(/[),.!?]+$/, "");
+    const matches = value.match(linkPattern);
+    if (!matches?.length) return;
+    let token = matches[0].replace(/^https?:\\/\\//i, "").replace(/^www\\./i, "");
+    if (!token.startsWith("t.me/")) token = "t.me/" + token;
+    const descriptor = "https://" + token;
+    if (!/^https:\\/\\/t\\.me\\/(?:s\\/)?(?:[A-Za-z0-9_]{5,}(?:\\/\\d+)?|\\+[A-Za-z0-9_-]{8,}|joinchat\\/[A-Za-z0-9_-]{8,})$/i.test(descriptor)) return;
+    if (descriptor !== String(channel).trim().replace(/\\/$/, "")) found.set(descriptor, true);
+  };
   for (const m of root.messages) {
     let match;
-    while ((match = linkPattern.exec(m.text)) !== null) {
-      const descriptor = match[2] || match[3] ? "https://t.me/+" + (match[2] || match[3]) : "https://t.me/" + match[1];
-      if (descriptor !== channel && !found.has(descriptor)) found.set(descriptor, true);
+    while ((match = linkPattern.exec(m.text)) !== null) addLink(match[0]);
+  }
+  // Telegram often stores clickable channel links as hidden URL entities, not plain text.
+  const rootEntity = await resolveChannel(channel, false);
+  const rawMessages = await client.getMessages(rootEntity, { limit });
+  for (const message of rawMessages) {
+    for (const entity of message.entities || []) {
+      if (entity.url) addLink(entity.url);
     }
   }
   const channels = [];
