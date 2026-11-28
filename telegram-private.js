@@ -34,10 +34,23 @@ async function resolveChannel(link) {
   if (parsed.kind === "public") return client.getEntity(parsed.username);
   const invite = await client.invoke(new Api.messages.CheckChatInvite({ hash: parsed.hash }));
   const kind = String(invite.className || invite._ || "");
-  if (!/ChatInviteAlready/i.test(kind) || !invite.chat) {
-    throw new Error("הערוץ הפרטי קיים, אבל החשבון המחובר עדיין לא חבר בו. הצטרף אליו באפליקציית Telegram ואז נסה שוב.");
+  if (/ChatInviteAlready/i.test(kind) && invite.chat) return invite.chat;
+  // The user explicitly supplied this root invite link, so joining this root channel is intentional.
+  try {
+    const joined = await client.invoke(new Api.messages.ImportChatInvite({ hash: parsed.hash }));
+    const chat = joined.chats?.[0];
+    if (chat) return chat;
+  } catch (error) {
+    const message = String(error.errorMessage || error.message || "");
+    if (!/USER_ALREADY_PARTICIPANT/i.test(message)) {
+      throw new Error(/INVITE_REQUEST_SENT/i.test(message)
+        ? "בקשת ההצטרפות נשלחה וממתינה לאישור מנהלי הערוץ."
+        : "לא ניתן להצטרף לערוץ הראשי דרך הקישור הזה: " + (message || "שגיאת Telegram"));
+    }
   }
-  return invite.chat;
+  const refreshed = await client.invoke(new Api.messages.CheckChatInvite({ hash: parsed.hash }));
+  if (refreshed.chat) return refreshed.chat;
+  throw new Error("Telegram לא אישר הצטרפות לערוץ הראשי.");
 }
 function messageUrl(entity, message) {
   const username = entity.username;
