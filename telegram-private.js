@@ -18,6 +18,7 @@ const episodePatterns = [
 function episodeFrom(text, hasMedia = false) {
   const value = String(text || "").replace(/\.(?:mkv|mp4|m4v|avi|mov|webm)$/i, "");
   for (let i = 0; i < episodePatterns.length; i++) {
+    if (i === 3 && !hasMedia) continue;
     const m = value.match(episodePatterns[i]);
     if (!m) continue;
     const season = i < 2 ? Number(m[1] || 1) : 1;
