@@ -79,72 +79,77 @@ function messageUrl(entity, message) {
   const username = entity.username;
   return username ? "https://t.me/" + username + "/" + message.id : "https://t.me/c/" + String(entity.id).replace(/^-100/, "") + "/" + message.id;
 }
-async function readChannel(link, limit, allowJoin = false) {
-  const entity = await resolveChannel(link, allowJoin);
+async function readChannel(link, limit, allowJoin = false, knownEntity = null) {
+  const entity = knownEntity || await resolveChannel(link, allowJoin);
   const messages = await client.getMessages(entity, { limit });
-  const title = clean(entity.title || entity.username || "ערוץ Telegram");
-  const username = entity.username || "";
+  const title = clean(entity.title || entity.username || "ערוץ Telegram"), username = entity.username || "";
   const normalized = messages.filter(m => m && Number(m.id) > 0).map(m => {
-    const fileName = mediaFileName(m.media);
-    const caption = clean(m.message || m.text || "");
-    const text = [caption, fileName].filter(Boolean).join(" ");
-    return { id: Number(m.id), text, caption, fileName, url: messageUrl(entity, m), hasMedia: Boolean(m.media), mediaType: m.media?.className || "" };
+    const doc = m.media?.document || m.media?.webpage?.document;
+    const attrs = doc?.attributes || [];
+    const attr = attrs.find(x => x?.fileName || x?.filename || /Filename/i.test(String(x?.className || x?._ || "")));
+    const fileName = attr?.fileName || attr?.filename || "";
+    const caption = clean(m.message || m.text || ""), text = [caption, fileName].filter(Boolean).join(" ");
+    const links = (m.entities || []).filter(e => e?.url).map(e => e.url);
+    return { id: Number(m.id), text, caption, fileName, links, url: messageUrl(entity, m), hasMedia: Boolean(m.media), mediaType: m.media?.className || m.media?._ || "" };
   });
-  const episodes = [];
-  const unresolved = [];
+  const episodes = [], unresolved = [];
   for (const m of normalized) {
     const ep = episodeFrom(m.text, m.hasMedia);
     const item = { title: (m.caption || m.fileName || m.text).slice(0, 180), fileName: m.fileName, messageUrl: m.url, hasMedia: m.hasMedia, mediaType: m.mediaType, mediaLinks: [] };
-    if (ep && ep.episode > 0) episodes.push({ ...ep, ...item });
-    else unresolved.push(item);
+    if (ep) episodes.push({ ...ep, ...item });
+    else if (m.hasMedia || m.caption || m.links.length) unresolved.push(item);
   }
   return { title, username, messages: normalized, episodes, unresolved };
 }
 async function scan(channel, limit) {
   if (!client || !(await client.checkAuthorization())) throw new Error("צריך להתחבר קודם לחשבון Telegram.");
-  const root = await readChannel(channel, limit, true);
-  const found = new Map();
-  const linkPattern = /(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:[A-Za-z0-9_]{5,}(?:\/\d+)?|\+[A-Za-z0-9_-]{8,}|joinchat\/[A-Za-z0-9_-]{8,})/gi;
-  const addLink = raw => {
-    const candidate = String(raw || "").trim().replace(/[),.!?]+$/, "").match(/(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:[A-Za-z0-9_]{5,}(?:\/\d+)?|\+[A-Za-z0-9_-]{8,}|joinchat\/[A-Za-z0-9_-]{8,})/i)?.[0];
-    if (!candidate) return;
-    const descriptor = /^https?:\/\//i.test(candidate) ? candidate : "https://" + candidate.replace(/^www\./i, "");
-    if (descriptor !== String(channel).trim().replace(/\/$/, "")) found.set(descriptor, true);
+  const maxChannels = 300, maxDepth = 4;
+  const rootEntity = await resolveChannel(channel, true);
+  const root = await readChannel(channel, limit, false, rootEntity);
+  const visited = new Set([String(rootEntity.id || rootEntity.username || rootEntity.title).toLowerCase()]);
+  const allChannels = [root], queue = [{ entity: rootEntity, data: root, depth: 0 }], errors = [];
+  const keyOf = e => String(e.id || e.username || e.title || "").toLowerCase();
+  const pattern = /(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:[A-Za-z0-9_]{5,}(?:\/\d+)?|\+[A-Za-z0-9_-]{8,}|joinchat\/[A-Za-z0-9_-]{8,})/gi;
+  const linksIn = messages => {
+    const links = new Set();
+    for (const m of messages || []) {
+      let match;
+      while ((match = pattern.exec(m.text || "")) !== null) links.add(match[0]);
+      for (const raw of m.links || []) {
+        const hit = String(raw || "").match(/(?:https?:\/\/)?(?:www\.)?t\.me\/(?:s\/)?(?:[A-Za-z0-9_]{5,}(?:\/\d+)?|\+[A-Za-z0-9_-]{8,}|joinchat\/[A-Za-z0-9_-]{8,})/i);
+        if (hit) links.add(hit[0]);
+      }
+    }
+    return [...links];
   };
-  for (const m of root.messages) {
-    let match;
-    while ((match = linkPattern.exec(m.text)) !== null) addLink(match[0]);
-  }
-  // Telegram often stores clickable channel links as hidden URL entities, not plain text.
-  const rootEntity = await resolveChannel(channel, false);
-  const rawMessages = await client.getMessages(rootEntity, { limit });
-  for (const message of rawMessages) {
-    for (const entity of message.entities || []) {
-      if (entity.url) addLink(entity.url);
+  let discoveredLinks = 0;
+  while (queue.length && allChannels.length < maxChannels) {
+    const current = queue.shift();
+    if (current.depth >= maxDepth) continue;
+    for (const raw of linksIn(current.data.messages)) {
+      const link = /^https?:\/\//i.test(raw) ? raw : "https://" + raw.replace(/^www\./i, "");
+      try {
+        const entity = await resolveChannel(link, false), key = keyOf(entity);
+        if (visited.has(key)) continue;
+        visited.add(key); discoveredLinks++;
+        const data = await readChannel(link, limit, false, entity);
+        data.depth = current.depth + 1;
+        allChannels.push(data); queue.push({ entity, data, depth: current.depth + 1 });
+        if (allChannels.length >= maxChannels) break;
+      } catch (error) { errors.push({ link, error: error.message || "לא ניתן לסרוק" }); }
     }
   }
-  const channels = [];
-  for (const link of [...found.keys()]) {
-    try { channels.push(await readChannel(link, limit)); }
-    catch (error) { channels.push({ title: link, username: "", error: error.message, messages: [], episodes: [], unresolved: [] }); }
-  }
-  const allChannels = [root, ...channels];
-  const totalMessages = allChannels.reduce((sum, item) => sum + (item.messages?.length || 0), 0);
-  const mediaMessages = allChannels.reduce((sum, item) => sum + (item.messages || []).filter(message => message.hasMedia).length, 0);
-  return {
-    ok: true,
-    source: { title: root.title, username: root.username },
-    scannedAt: new Date().toISOString(),
-    mainMessages: root.messages.length,
-    linkedChannels: channels.length,
-    discoveredLinks: found.size,
-    totalMessages,
-    mediaMessages,
-    channels: allChannels,
-    notes: ["הסריקה בוצעה דרך חשבון Telegram המחובר בדפדפן.", "ערוצים פרטיים נסרקים רק אם החשבון כבר חבר בהם; הסורק לא מצטרף לערוצים ולא עוקף הרשאות.", "זוהתה נוכחות של מדיה בהודעות, אך הורדת קובצי המדיה והעלאתם לקטלוג עדיין אינן חלק משלב זה."]
-  };
+  const totalMessages = allChannels.reduce((n, ch) => n + (ch.messages?.length || 0), 0);
+  const mediaMessages = allChannels.reduce((n, ch) => n + (ch.messages || []).filter(m => m.hasMedia).length, 0);
+  const totalEpisodes = allChannels.reduce((n, ch) => n + (ch.episodes?.length || 0), 0);
+  return { ok: true, source: { title: root.title, username: root.username }, scannedAt: new Date().toISOString(),
+    mainMessages: root.messages.length, linkedChannels: allChannels.length - 1, discoveredLinks, totalMessages,
+    mediaMessages, totalEpisodes, unresolvedLinks: errors, maxDepth, maxChannels, channels: allChannels,
+    notes: ["הסריקה עוברת בין ערוצים המקושרים בהודעות, עד עומק 4 ועד 300 ערוצים.",
+      "ערוצים פרטיים נסרקים רק אם החשבון כבר חבר בהם; אין הצטרפות אוטומטית לערוצים מקושרים.",
+      "זיהוי פרקים מבוסס על טקסט, כיתוב ושמות קובצי מדיה ש-Telegram חושף.",
+      "זיהוי מדיה אינו הורדת קובצי וידאו."] };
 }
-
 window.StreamPlayerTelegram = {
   async sendCode({ apiId, apiHash, phone }) {
     const id = Number(apiId);
