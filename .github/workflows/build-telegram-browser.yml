@@ -39,3 +39,4 @@ jobs:
               git commit -m "Refresh Telegram browser bundle"
             fi
             git push
+          fi
